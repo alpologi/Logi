@@ -5,6 +5,12 @@
 > **English:** Portable, zero-install, 100% offline & open-source Windows 10/11 latency optimization and driver maintenance panel with built-in **TR / EN** language toggle and 100% reversible controls.
 >
 > **Creator:** [Alpologi (@ceddstark)](https://x.com/ceddstark)
+<img width="1580" height="1074" alt="Screenshot 2026-12-16 212849" src="https://github.com/user-attachments/assets/472f8e76-4eac-448c-8396-d1330204efa4" />
+<img width="1580" height="1108" alt="Screenshot 2026-12-16 212911" src="https://github.com/user-attachments/assets/0885c2fc-0f1e-4ed8-9742-21f6a4ca3ff6" />
+<img width="1567" height="1098" alt="Screenshot 2026-12-16 212900" src="https://github.com/user-attachments/assets/e2222b90-7d43-4b29-8f92-e6c594388405" />
+
+
+
 
 ---
 
