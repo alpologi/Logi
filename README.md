@@ -6,6 +6,11 @@
 >
 > **Creator:** [Alpologi (@ceddstark)](https://x.com/ceddstark)
 
+<img width="1731" height="1380" alt="Screenshot 2026-12-16 222321" src="https://github.com/user-attachments/assets/75628ccb-3ce4-4042-a975-48e3e8b794cc" />
+
+<img width="1654" height="1388" alt="Screenshot 2026-12-16 222337" src="https://github.com/user-attachments/assets/8b3ffef6-db2c-423c-a80d-e3be42b8c125" />
+
+
 ---
 
 ## İndirme Seçenekleri (Releases)
