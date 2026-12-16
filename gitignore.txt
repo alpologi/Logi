@@ -1,0 +1,23 @@
+# Python & PyInstaller derleme ciktilari
+__pycache__/
+*.py[cod]
+build/
+dist/
+release/
+*.spec
+.venv/
+venv/
+
+# Kullanici profilleri ve yerel DDU ikili dosyalari
+export_profile.json
+import_profile.json
+DDU/*.exe
+DDU/*.dll
+DDU/*.config
+DDU/logs/
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,2443 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Logi · Optimizasyon &amp; Sürücü Paneli</title>
+<style>
+:root{
+  --sans:"Plus Jakarta Sans","Segoe UI Variable","Segoe UI",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  --mono:"JetBrains Mono","Cascadia Mono","Consolas",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --bg:#000000;
+  --surface:#050507;
+  --line:rgba(255,255,255,.11);
+  --hair:rgba(255,255,255,.07);
+  --txt:#f4f4f6;
+  --dim:rgba(244,244,246,.66);
+  --mute:rgba(244,244,246,.44);
+  --green:#30d158;
+  --green-txt:#4ade80;
+  --red:#ff453a;
+  --amber:#fbbf24;
+  --cyan:#38bdf8;
+  --ease:cubic-bezier(.16,1,.3,1);
+  --spring:cubic-bezier(.34,1.35,.64,1);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{
+  height:100%;
+  background:var(--bg);
+  color:var(--txt);
+  color-scheme:dark;
+  font-family:var(--sans);
+  letter-spacing:.005em;
+  -webkit-font-smoothing:antialiased;
+  -webkit-user-select:none;
+  user-select:none;
+  overflow:hidden;
+}
+button,input,select{font-family:inherit;cursor:pointer;outline:none}
+button:focus-visible{box-shadow:0 0 0 2px rgba(255,255,255,.55)}
+
+/* Frameless Native Desktop Shell */
+.shell{
+  position:relative;
+  height:100vh;
+  display:flex;
+  flex-direction:column;
+  background:var(--bg);
+  border:1px solid rgba(255,255,255,.09);
+}
+.shell.is-maximized{border-color:transparent}
+/* 8-Yönlü Çerçevesiz Pencere Boyutlandırma Kenar ve Köşe Tutamakları */
+.rz{position:fixed;z-index:95;background:transparent}
+.shell.is-maximized .rz{display:none}
+.rz-n{top:0;left:12px;right:12px;height:6px;cursor:ns-resize}
+.rz-s{bottom:0;left:12px;right:12px;height:6px;cursor:ns-resize}
+.rz-e{right:0;top:12px;bottom:12px;width:6px;cursor:ew-resize}
+.rz-w{left:0;top:12px;bottom:12px;width:6px;cursor:ew-resize}
+.rz-nw{top:0;left:0;width:12px;height:12px;z-index:96;cursor:nwse-resize}
+.rz-ne{top:0;right:0;width:12px;height:12px;z-index:96;cursor:nesw-resize}
+.rz-sw{bottom:0;left:0;width:12px;height:12px;z-index:96;cursor:nesw-resize}
+.rz-se{bottom:0;right:0;width:12px;height:12px;z-index:96;cursor:nwse-resize}
+
+/* Custom Draggable Title Bar (pywebview-drag-region) */
+.titlebar{
+  height:52px;
+  flex:none;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  padding:0 14px 0 22px;
+  border-bottom:1px solid var(--hair);
+  background:#000000;
+}
+.tb-left{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-width:0;
+}
+.brand{
+  font-size:18px;
+  font-weight:700;
+  letter-spacing:-.02em;
+  color:#fff;
+  white-space:nowrap;
+}
+.tb-sep{color:rgba(255,255,255,.22);font-size:12px}
+.tb-boot{
+  font-family:var(--mono);
+  font-size:11.5px;
+  font-weight:500;
+  color:var(--dim);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  font-variant-numeric:tabular-nums;
+}
+.tb-boot.safe{color:var(--amber);font-weight:600}
+.tb-boot.noadmin{color:var(--red)}
+
+.tb-actions{
+  display:flex;
+  align-items:center;
+  gap:4px;
+  flex:none;
+}
+.tb-right{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  flex:none;
+}
+/* Sağ Üst CREATOR ALPOLOGI · Siyah, Beyaz & Lacivert OLED İmza Animasyonu */
+.creator-sig{
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  height:28px;
+  padding:0 12px;
+  border-radius:9px;
+  text-decoration:none;
+  cursor:pointer;
+  background:linear-gradient(135deg,#000000 0%,#07112b 55%,#020617 100%);
+  border:1px solid rgba(30,58,138,.65);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 14px rgba(15,23,42,.85);
+  overflow:hidden;
+  transition:border-color .24s var(--ease),transform .22s var(--spring),box-shadow .28s var(--ease),background .24s;
+}
+.creator-sig:hover{
+  border-color:rgba(255,255,255,.55);
+  background:linear-gradient(135deg,#020617 0%,#0f2259 55%,#000000 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 0 22px rgba(30,58,138,.55);
+  transform:translateY(-.5px);
+}
+.creator-sig:active{transform:scale(.97)}
+.creator-sig::before{
+  content:"";
+  position:absolute;
+  top:-45%;
+  left:-70%;
+  width:46%;
+  height:190%;
+  background:linear-gradient(90deg,transparent,rgba(30,58,138,.45),rgba(255,255,255,.24),transparent);
+  transform:skewX(-24deg);
+  animation:sigGlint 4s cubic-bezier(.4,0,.2,1) infinite;
+  pointer-events:none;
+}
+.creator-sig::after{
+  content:"";
+  position:absolute;
+  left:10px;
+  right:10px;
+  bottom:0;
+  height:1px;
+  background:linear-gradient(90deg,transparent,#1e3a8a,#ffffff,#1e3a8a,transparent);
+  opacity:.85;
+  transform:scaleX(.24);
+  animation:sigGlowBar 4s ease-in-out infinite;
+  pointer-events:none;
+}
+.sig-glyph{
+  width:9px;
+  height:9px;
+  flex:none;
+  position:relative;
+  display:grid;
+  place-items:center;
+}
+.sig-glyph::before{
+  content:"";
+  width:6px;
+  height:6px;
+  border-radius:1.5px;
+  border:1.3px solid #ffffff;
+  background:#172554;
+  box-shadow:0 0 8px rgba(30,58,138,.95),0 0 3px rgba(255,255,255,.55);
+  transform:rotate(45deg);
+  animation:sigDiamond 4s ease-in-out infinite;
+}
+.sig-word{
+  display:inline-flex;
+  align-items:baseline;
+  gap:6px;
+  font-family:var(--mono);
+  font-size:10px;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  white-space:nowrap;
+  line-height:1;
+}
+.sig-role{
+  font-weight:500;
+  color:rgba(255,255,255,.58);
+  font-size:9px;
+  letter-spacing:.2em;
+}
+.sig-name{
+  font-weight:700;
+  background:linear-gradient(
+    105deg,
+    #cbd5e1 0%,
+    #ffffff 32%,
+    #1e3a8a 46%,
+    #ffffff 54%,
+    #93c5fd 60%,
+    #ffffff 72%,
+    #cbd5e1 100%
+  );
+  background-size:260% 100%;
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  animation:sigTextSweep 4s cubic-bezier(.4,0,.2,1) infinite;
+}
+@keyframes sigGlint{
+  0%{left:-70%;opacity:0}
+  12%{opacity:1}
+  48%{left:140%;opacity:0}
+  100%{left:140%;opacity:0}
+}
+@keyframes sigTextSweep{
+  0%{background-position:125% 0}
+  52%,100%{background-position:-125% 0}
+}
+@keyframes sigGlowBar{
+  0%,100%{transform:scaleX(.2);opacity:.35}
+  30%{transform:scaleX(1);opacity:1}
+  62%{transform:scaleX(.32);opacity:.45}
+}
+@keyframes sigDiamond{
+  0%,100%{transform:rotate(45deg) scale(.9);border-color:#93c5fd;background:#0f172a;box-shadow:0 0 6px rgba(30,58,138,.8)}
+  32%{transform:rotate(135deg) scale(1.12);border-color:#ffffff;background:#1e3a8a;box-shadow:0 0 11px rgba(255,255,255,.75)}
+  64%{transform:rotate(225deg) scale(.92);border-color:#cbd5e1;background:#0f172a;box-shadow:0 0 7px rgba(30,58,138,.85)}
+}
+.tb-divider{
+  width:1px;
+  height:16px;
+  background:var(--line);
+}
+/* TR / EN Dil Seçici */
+.lang-toggle{
+  display:inline-flex;
+  align-items:center;
+  height:28px;
+  padding:2px;
+  border-radius:9px;
+  border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.04);
+  gap:2px;
+}
+.lang-btn{
+  height:22px;
+  min-width:30px;
+  padding:0 7px;
+  border-radius:6px;
+  border:0;
+  background:transparent;
+  color:rgba(255,255,255,.55);
+  font-family:var(--mono);
+  font-size:10.5px;
+  font-weight:700;
+  letter-spacing:.06em;
+  transition:background .16s var(--ease),color .16s var(--ease);
+}
+.lang-btn:hover{color:#fff}
+.lang-btn.active{
+  background:#ffffff;
+  color:#050507;
+}
+.win-btn{
+  width:34px;
+  height:30px;
+  border-radius:8px;
+  border:1px solid transparent;
+  background:transparent;
+  color:rgba(255,255,255,.68);
+  display:grid;
+  place-items:center;
+  transition:background .15s var(--ease),color .15s,border-color .15s;
+}
+.win-btn:hover{
+  background:rgba(255,255,255,.09);
+  border-color:rgba(255,255,255,.08);
+  color:#fff;
+}
+.win-btn.close:hover{
+  background:rgba(255,69,58,.2);
+  border-color:rgba(255,69,58,.38);
+  color:#ff6961;
+}
+.win-btn svg{width:14px;height:14px}
+
+/* Scrollable Workspace */
+.scroll-body{
+  flex:1;
+  overflow-y:auto;
+  overflow-x:hidden;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(255,255,255,.16) transparent;
+}
+.scroll-body::-webkit-scrollbar{width:7px}
+.scroll-body::-webkit-scrollbar-track{background:transparent}
+.scroll-body::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:99px}
+.scroll-body::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.28)}
+
+.app{
+  width:100%;
+  max-width:1180px;
+  margin:0 auto;
+  display:flex;
+  flex-direction:column;
+  gap:18px;
+  padding:20px 22px 32px;
+}
+
+/* Flagship Logi Brand Hero + Hardware Bar */
+.hw-bar{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  padding:4px 0 18px;
+  border-bottom:1px solid var(--hair);
+}
+.hw-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  width:100%;
+}
+.hero-brand{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  min-width:0;
+  flex:1;
+}
+.hero-mascot{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  flex:none;
+  padding-right:4px;
+}
+.hero-mascot-img{
+  height:74px;
+  width:auto;
+  display:block;
+  object-fit:contain;
+  filter:drop-shadow(0 8px 20px rgba(30,58,138,.5)) drop-shadow(0 0 8px rgba(255,255,255,.12));
+  animation:mascotFloat 4.6s ease-in-out infinite;
+  transition:transform .28s var(--spring),filter .28s var(--ease);
+}
+.hero-mascot-img:hover{
+  transform:translateY(-2px) scale(1.06);
+  filter:drop-shadow(0 12px 26px rgba(37,99,235,.6)) drop-shadow(0 0 12px rgba(255,255,255,.22));
+}
+@keyframes mascotFloat{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-3px)}
+}
+.hero-title-row{
+  display:flex;
+  align-items:baseline;
+  gap:14px;
+  flex-wrap:wrap;
+}
+.hero-wordmark{
+  position:relative;
+  font-size:clamp(30px,3.6vw,38px);
+  font-weight:800;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  line-height:1.15;
+  padding-bottom:2px;
+  color:#ffffff;
+  text-shadow:0 0 26px rgba(30,58,138,.65),0 1px 0 rgba(255,255,255,.15);
+}
+.hero-wordmark::after{
+  content:"";
+  display:inline-block;
+  width:7px;
+  height:7px;
+  margin-left:2px;
+  border-radius:2px;
+  background:#2563eb;
+  box-shadow:0 0 12px rgba(37,99,235,.9);
+  vertical-align:baseline;
+}
+.hero-tagline{
+  font-size:13px;
+  font-weight:500;
+  color:var(--dim);
+  letter-spacing:-.01em;
+}
+.hw-meta{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px;
+  font-size:12px;
+  color:var(--dim);
+  font-variant-numeric:tabular-nums;
+  min-width:0;
+}
+.hw-meta b{
+  font-family:var(--mono);
+  font-weight:500;
+  color:var(--txt);
+}
+.hw-meta .sep{opacity:.28}
+.util-row{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.tool-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  height:34px;
+  padding:0 12px;
+  border-radius:10px;
+  border:1px solid rgba(255,255,255,.13);
+  background:rgba(255,255,255,.04);
+  color:rgba(255,255,255,.88);
+  font-size:12px;
+  font-weight:500;
+  white-space:nowrap;
+  transition:background .16s var(--ease),border-color .16s,transform .15s;
+}
+.tool-btn:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22)}
+.tool-btn:active{transform:scale(.98)}
+.tool-btn svg{width:13px;height:13px;opacity:.82}
+.tool-btn.primary{
+  background:#fff;
+  border-color:#fff;
+  color:#050507;
+  font-weight:600;
+}
+.tool-btn.primary:hover{background:#e5e5ea;border-color:#e5e5ea}
+.tool-btn.danger{
+  border-color:rgba(255,69,58,.32);
+  color:#ff6961;
+  background:rgba(255,69,58,.06);
+}
+.tool-btn.danger:hover{background:rgba(255,69,58,.14);border-color:rgba(255,69,58,.5)}
+
+/* Transparency Info Callout (OLED hairline style - zero thick left border) */
+.info-callout{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:20px;
+  padding:16px 20px;
+  border-radius:20px;
+  border:1px solid var(--line);
+  background:var(--surface);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+}
+.info-main{
+  display:flex;
+  align-items:flex-start;
+  gap:13px;
+  min-width:0;
+}
+.info-ico{
+  width:34px;
+  height:34px;
+  border-radius:10px;
+  border:1px solid rgba(56,189,248,.24);
+  background:rgba(56,189,248,.08);
+  color:var(--cyan);
+  display:grid;
+  place-items:center;
+  flex:none;
+  margin-top:1px;
+}
+.info-ico svg{width:16px;height:16px}
+.info-copy h3{
+  font-size:13px;
+  font-weight:600;
+  color:#fff;
+  letter-spacing:-.01em;
+}
+.info-copy p{
+  margin-top:4px;
+  font-size:12.5px;
+  line-height:1.55;
+  color:var(--dim);
+  max-width:74ch;
+}
+.info-copy strong{color:var(--txt);font-weight:600}
+.info-stat{
+  flex:none;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  gap:8px;
+}
+.opt-counter{
+  font-family:var(--mono);
+  font-size:20px;
+  font-weight:600;
+  letter-spacing:-.03em;
+  color:#fff;
+  font-variant-numeric:tabular-nums;
+  line-height:1;
+}
+.opt-counter small{
+  font-size:11px;
+  font-weight:500;
+  color:var(--mute);
+  margin-left:6px;
+}
+.info-btns{display:flex;align-items:center;gap:8px}
+
+/* Spring-Sliding Segmented Navigation (Reference index.html exact mechanic) */
+.nav-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  flex-wrap:wrap;
+}
+.seg{
+  position:relative;
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:4px;
+  padding:4px;
+  border-radius:13px;
+  background:rgba(255,255,255,.04);
+  border:1px solid var(--hair);
+  width:100%;
+  max-width:680px;
+}
+.seg-ind{
+  position:absolute;
+  top:4px;bottom:4px;left:4px;
+  width:calc((100% - 8px - 16px) / 5);
+  border-radius:9px;
+  background:rgba(255,255,255,.13);
+  border:1px solid rgba(255,255,255,.16);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12);
+  pointer-events:none;
+  transform:translate3d(calc(var(--idx, 0) * (100% + 4px)), 0, 0);
+  transition:transform .28s var(--spring);
+}
+.seg button{
+  position:relative;
+  z-index:1;
+  height:36px;
+  border-radius:9px;
+  border:0;
+  background:transparent;
+  color:rgba(255,255,255,.54);
+  font-size:12px;
+  font-weight:500;
+  white-space:nowrap;
+  padding:0 10px;
+  transition:color .18s;
+}
+.seg button:hover{color:rgba(255,255,255,.88)}
+.seg button.active{color:#fff;font-weight:600}
+
+/* Main Grid & Deck Cards (Reference OLED Deck Language) */
+.grid{
+  display:grid;
+  grid-template-columns:1.04fr .96fr;
+  gap:20px;
+  align-items:start;
+}
+.grid.single{
+  grid-template-columns:1fr;
+  max-width:860px;
+}
+.col{
+  display:flex;
+  flex-direction:column;
+  gap:20px;
+}
+.deck{
+  position:relative;
+  background:#000000;
+  border:1px solid var(--line);
+  border-radius:26px;
+  padding:24px 26px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
+  display:flex;
+  flex-direction:column;
+  animation:deckIn .38s var(--ease) both;
+}
+.deck.hidden{display:none}
+@keyframes deckIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+.deck-head{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:14px;
+}
+.deck-title{
+  font-size:17.5px;
+  font-weight:600;
+  letter-spacing:-.02em;
+  color:#fff;
+}
+.deck-sub{
+  font-size:12px;
+  color:var(--mute);
+  margin-top:3px;
+  font-variant-numeric:tabular-nums;
+}
+.deck-sub.ok{color:var(--green-txt)}
+.deck-sub.warn{color:var(--amber)}
+.deck-sub.err{color:var(--red)}
+.deck-count{
+  font-family:var(--mono);
+  font-size:12px;
+  font-weight:600;
+  color:var(--dim);
+  white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+  padding-top:3px;
+}
+
+/* Switch (Reference index.html exact spring switch) */
+.switch{
+  position:relative;
+  width:46px;
+  height:26px;
+  border-radius:99px;
+  border:0;
+  background:rgba(255,255,255,.16);
+  padding:3px;
+  transition:background .2s var(--ease),opacity .2s;
+  flex:none;
+}
+.switch:hover:not(:disabled){background:rgba(255,255,255,.24)}
+.switch::after{
+  content:"";
+  display:block;
+  width:20px;
+  height:20px;
+  border-radius:50%;
+  background:#fff;
+  box-shadow:0 2px 6px rgba(0,0,0,.45);
+  transform:translate3d(0,0,0);
+  transition:transform .24s var(--spring);
+}
+.switch.on{background:var(--green)}
+.switch.on::after{transform:translate3d(20px,0,0)}
+.switch:disabled{opacity:.35;cursor:not-allowed}
+.switch.busy{opacity:.55;pointer-events:none}
+
+/* Hairline Option Rows */
+.opt-list{
+  margin-top:18px;
+  border-top:1px solid var(--hair);
+}
+.opt-row{
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  padding:13px 8px;
+  margin:0 -8px;
+  border-radius:12px;
+  border-bottom:1px solid var(--hair);
+  transition:background .16s var(--ease);
+}
+.opt-row:hover{
+  background:rgba(255,255,255,.032);
+  z-index:25;
+}
+.opt-row:last-child{border-bottom:0;padding-bottom:6px}
+.opt-info{min-width:0;flex:1}
+.opt-top{
+  display:flex;
+  align-items:baseline;
+  flex-wrap:wrap;
+  gap:7px;
+}
+.opt-row b{
+  font-size:13px;
+  font-weight:500;
+  color:rgba(255,255,255,.94);
+}
+.opt-meta-txt{
+  font-family:var(--mono);
+  font-size:10.5px;
+  color:var(--mute);
+  font-variant-numeric:tabular-nums;
+}
+.opt-meta-txt.ok{color:var(--green-txt)}
+.opt-meta-txt.warn{color:var(--amber)}
+.opt-meta-txt.err{color:var(--red)}
+.opt-row small{
+  display:block;
+  font-size:11.5px;
+  color:var(--mute);
+  margin-top:3px;
+  line-height:1.45;
+}
+/* Hover'da Açılan Teknik Konum & İşlem Detayı */
+.opt-tip{
+  position:absolute;
+  left:8px;
+  bottom:calc(100% + 4px);
+  max-width:min(460px, calc(100% - 16px));
+  padding:9px 12px;
+  border-radius:11px;
+  background:#090b12;
+  border:1px solid rgba(59,130,246,.38);
+  box-shadow:0 14px 34px rgba(0,0,0,.92),inset 0 1px 0 rgba(255,255,255,.08);
+  pointer-events:none;
+  opacity:0;
+  visibility:hidden;
+  transform:translateY(5px);
+  transition:opacity .15s var(--ease) 0s,transform .15s var(--ease) 0s,visibility 0s linear .15s;
+  z-index:40;
+}
+.opt-row:hover .opt-tip{
+  opacity:1;
+  visibility:visible;
+  transform:translateY(0);
+  transition:opacity .22s var(--ease) 1.5s,transform .22s var(--ease) 1.5s,visibility 0s linear 1.5s;
+}
+.opt-tip-k{
+  display:block;
+  font-family:var(--mono);
+  font-size:9.5px;
+  font-weight:700;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:#93c5fd;
+  margin-bottom:3px;
+}
+.opt-tip-v{
+  display:block;
+  font-family:var(--mono);
+  font-size:10.5px;
+  line-height:1.45;
+  color:rgba(244,244,246,.88);
+  word-break:break-word;
+}
+.opt-right{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex:none;
+}
+
+/* Power Plan Hero (Adapted from OLED Hero) */
+.power-hero{
+  margin-top:18px;
+  padding:16px 0 18px;
+  border-top:1px solid var(--hair);
+  border-bottom:1px solid var(--hair);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+}
+.power-state{
+  font-size:12px;
+  font-weight:600;
+  color:var(--green-txt);
+}
+.power-state.default{color:var(--dim)}
+.power-name{
+  font-size:18px;
+  font-weight:600;
+  letter-spacing:-.02em;
+  color:#fff;
+  margin-top:4px;
+}
+.power-guid{
+  display:block;
+  margin-top:4px;
+  font-family:var(--mono);
+  font-size:11px;
+  color:var(--mute);
+  font-variant-numeric:tabular-nums;
+}
+
+/* Action Buttons (Reference .act-btn style) */
+.act-grid{
+  margin-top:18px;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+.act-grid.cols-1{grid-template-columns:1fr}
+.act-btn{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-height:60px;
+  padding:10px 14px;
+  border-radius:16px;
+  border:1px solid rgba(255,255,255,.11);
+  background:rgba(255,255,255,.04);
+  color:#fff;
+  text-align:left;
+  transition:transform .18s var(--spring),background .18s,border-color .18s;
+}
+.act-btn:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.2);transform:translateY(-1px)}
+.act-btn:active{transform:scale(.98)}
+.act-ico{
+  width:36px;
+  height:36px;
+  border-radius:11px;
+  flex:none;
+  display:grid;
+  place-items:center;
+  background:rgba(255,255,255,.07);
+  color:rgba(255,255,255,.9);
+}
+.act-ico svg{width:17px;height:17px}
+.act-btn b{display:block;font-size:13px;font-weight:600;line-height:1.25}
+.act-btn small{display:block;font-family:var(--mono);font-size:10.5px;color:var(--mute);margin-top:3px;line-height:1.35}
+.act-btn.green{border-color:rgba(48,209,88,.35);background:rgba(48,209,88,.08)}
+.act-btn.green .act-ico{background:rgba(48,209,88,.2);color:var(--green-txt)}
+.act-btn.amber{border-color:rgba(251,191,36,.34);background:rgba(251,191,36,.07)}
+.act-btn.amber .act-ico{background:rgba(251,191,36,.18);color:var(--amber)}
+.act-btn.white{background:#fff;border-color:#fff;color:#050507}
+.act-btn.white .act-ico{background:rgba(0,0,0,.09);color:#050507}
+.act-btn.white small{color:rgba(0,0,0,.58)}
+.act-btn.cyan{border-color:rgba(56,189,248,.32);background:rgba(56,189,248,.07)}
+.act-btn.cyan .act-ico{background:rgba(56,189,248,.18);color:var(--cyan)}
+.act-btn.busy{opacity:.6;pointer-events:none}
+.clean-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  flex-wrap:wrap;
+}
+.clean-status{
+  font-family:var(--mono);
+  font-size:11px;
+  color:var(--mute);
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+.clean-status.done{color:var(--green-txt)}
+/* DirectX Shader Cache Ayrı Onay Kutusu (Tick) */
+.shader-tick{
+  margin-top:10px;
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  padding:10px 12px;
+  border-radius:12px;
+  border:1px solid var(--hair);
+  background:rgba(255,255,255,.025);
+  cursor:pointer;
+  transition:border-color .16s var(--ease),background .16s var(--ease);
+}
+.shader-tick:hover{
+  border-color:rgba(255,255,255,.16);
+  background:rgba(255,255,255,.045);
+}
+.shader-tick input{
+  position:absolute;
+  opacity:0;
+  width:1px;
+  height:1px;
+  pointer-events:none;
+}
+.tick-box{
+  width:18px;
+  height:18px;
+  margin-top:1px;
+  border-radius:6px;
+  border:1.5px solid rgba(255,255,255,.28);
+  background:#000;
+  flex:none;
+  display:grid;
+  place-items:center;
+  transition:background .16s var(--ease),border-color .16s var(--ease),transform .18s var(--spring);
+}
+.tick-box svg{
+  width:12px;
+  height:12px;
+  color:#000;
+  opacity:0;
+  transform:scale(.5);
+  transition:opacity .15s,transform .2s var(--spring);
+}
+.shader-tick input:checked + .tick-box{
+  background:var(--cyan);
+  border-color:var(--cyan);
+}
+.shader-tick input:checked + .tick-box svg{
+  opacity:1;
+  transform:scale(1);
+}
+.shader-tick input:focus-visible + .tick-box{
+  box-shadow:0 0 0 2px rgba(255,255,255,.55);
+}
+.tick-copy b{
+  display:block;
+  font-size:12px;
+  font-weight:600;
+  color:rgba(255,255,255,.92);
+}
+.tick-copy small{
+  display:block;
+  margin-top:2px;
+  font-size:11px;
+  line-height:1.4;
+  color:var(--mute);
+}
+
+.sub-sec{
+  margin-top:20px;
+  padding-top:16px;
+  border-top:1px solid var(--hair);
+}
+.sub-lbl{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  font-size:12px;
+  font-weight:500;
+  color:var(--dim);
+  margin-bottom:10px;
+}
+.driver-list{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.driver-btn{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:12px 14px;
+  border-radius:13px;
+  border:1px solid var(--hair);
+  background:rgba(255,255,255,.03);
+  color:#fff;
+  text-align:left;
+  transition:background .16s var(--ease),border-color .16s;
+}
+.driver-btn:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18)}
+.driver-btn b{display:block;font-size:13px;font-weight:600}
+.driver-btn small{display:block;font-family:var(--mono);font-size:10.5px;color:var(--mute);margin-top:2px}
+.driver-btn svg{width:15px;height:15px;color:var(--mute);flex:none}
+.driver-btn:hover svg{color:#fff}
+
+.deck-foot{
+  margin-top:16px;
+  padding-top:14px;
+  border-top:1px solid var(--hair);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+  font-size:11.5px;
+  color:var(--mute);
+}
+
+/* Modal (Zero window.alert / window.confirm) */
+.modal-backdrop{
+  position:fixed;
+  inset:0;
+  z-index:80;
+  background:rgba(0,0,0,.76);
+  backdrop-filter:blur(8px);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+.modal-backdrop.open{display:flex}
+.modal-card{
+  width:100%;
+  max-width:440px;
+  background:#050507;
+  border:1px solid rgba(255,255,255,.16);
+  border-radius:22px;
+  padding:24px;
+  box-shadow:0 24px 60px rgba(0,0,0,.85);
+  animation:deckIn .22s var(--ease) both;
+}
+.modal-card h3{font-size:16.5px;font-weight:600;color:#fff;letter-spacing:-.02em}
+.modal-card p{margin-top:8px;font-size:13px;line-height:1.55;color:var(--dim)}
+.modal-code{
+  margin-top:12px;
+  padding:10px 12px;
+  border-radius:10px;
+  background:rgba(255,255,255,.04);
+  border:1px solid var(--hair);
+  font-family:var(--mono);
+  font-size:11.5px;
+  color:var(--amber);
+  word-break:break-all;
+}
+.modal-actions{
+  margin-top:20px;
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:8px;
+}
+
+/* Toast Notifications */
+.toast-wrap{
+  position:fixed;
+  right:20px;
+  bottom:20px;
+  z-index:90;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  max-width:390px;
+  pointer-events:none;
+}
+.toast{
+  pointer-events:auto;
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  padding:12px 14px;
+  border-radius:14px;
+  background:#0a0a0d;
+  border:1px solid rgba(255,255,255,.15);
+  box-shadow:0 16px 36px rgba(0,0,0,.78);
+  font-size:12.5px;
+  line-height:1.42;
+  color:var(--txt);
+  animation:toastIn .25s var(--ease) both;
+}
+.toast.ok{border-color:rgba(48,209,88,.42)}
+.toast.warn{border-color:rgba(251,191,36,.42)}
+.toast.err{border-color:rgba(255,69,58,.48)}
+.toast-lbl{
+  font-family:var(--mono);
+  font-size:10.5px;
+  font-weight:600;
+  flex:none;
+  margin-top:1px;
+}
+.toast.ok .toast-lbl{color:var(--green-txt)}
+.toast.warn .toast-lbl{color:var(--amber)}
+.toast.err .toast-lbl{color:var(--red)}
+@keyframes toastIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+
+@media (max-width:960px){
+  .grid{grid-template-columns:1fr}
+  .info-callout{flex-direction:column}
+  .info-stat{align-items:flex-start}
+}
+@media (max-width:620px){
+  .act-grid{grid-template-columns:1fr}
+  .seg{grid-template-columns:repeat(3,1fr)}
+  .seg-ind{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<div class="shell" id="app-shell">
+  <!-- 8-Yönlü Kenar/Köşe Boyutlandırma Tutamakları -->
+  <div class="rz rz-n pywebview-no-drag" data-edge="n" aria-hidden="true"></div>
+  <div class="rz rz-s pywebview-no-drag" data-edge="s" aria-hidden="true"></div>
+  <div class="rz rz-e pywebview-no-drag" data-edge="e" aria-hidden="true"></div>
+  <div class="rz rz-w pywebview-no-drag" data-edge="w" aria-hidden="true"></div>
+  <div class="rz rz-nw pywebview-no-drag" data-edge="nw" aria-hidden="true"></div>
+  <div class="rz rz-ne pywebview-no-drag" data-edge="ne" aria-hidden="true"></div>
+  <div class="rz rz-sw pywebview-no-drag" data-edge="sw" aria-hidden="true"></div>
+  <div class="rz rz-se pywebview-no-drag" data-edge="se" aria-hidden="true"></div>
+
+  <!-- Özel Sürüklenebilir Masaüstü Başlık Çubuğu -->
+  <div class="titlebar pywebview-drag-region" id="titlebar">
+    <div class="tb-left">
+      <div class="brand">Logi</div>
+      <span class="tb-sep">/</span>
+      <div class="tb-boot" id="tb-boot">Sistem taranıyor…</div>
+    </div>
+    <div class="tb-right pywebview-no-drag">
+      <a class="creator-sig" id="btn-creator-x" href="https://x.com/ceddstark" target="_blank" rel="noopener noreferrer" title="X / Twitter · @ceddstark" aria-label="Creator Alpologi X Profili">
+        <span class="sig-glyph" aria-hidden="true"></span>
+        <span class="sig-word">
+          <span class="sig-role">CREATOR</span>
+          <span class="sig-name">ALPOLOGI</span>
+        </span>
+      </a>
+      <div class="lang-toggle" role="group" aria-label="Language / Dil">
+        <button type="button" class="lang-btn active" id="btn-lang-tr" data-lang="tr" title="Türkçe">TR</button>
+        <button type="button" class="lang-btn" id="btn-lang-en" data-lang="en" title="English">EN</button>
+      </div>
+      <span class="tb-divider" aria-hidden="true"></span>
+      <div class="tb-actions">
+        <button type="button" class="win-btn" id="btn-refresh" data-i18n-title="tbRefresh" title="Canlı Durumu Yenile" aria-label="Yenile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+        </button>
+        <button type="button" class="win-btn" id="btn-min" data-i18n-title="tbMin" title="Simge Durumuna Küçült (_)" aria-label="Küçült">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+        <button type="button" class="win-btn" id="btn-max" data-i18n-title="tbMax" title="Tam Ekran / Önceki Boyut" aria-label="Büyüt">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+        </button>
+        <button type="button" class="win-btn" id="btn-tray" data-i18n-title="tbTray" title="Sistem Tepsisine Al" aria-label="Sistem Tepsisine Al">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 13 12 18 17 13"/><line x1="12" y1="6" x2="12" y2="18"/><line x1="5" y1="21" x2="19" y2="21"/></svg>
+        </button>
+        <button type="button" class="win-btn close" id="btn-close" data-i18n-title="tbClose" title="Kapat (Sistem Tepsisine Gizle)" aria-label="Kapat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ana Kaydırılabilir İçerik -->
+  <div class="scroll-body">
+    <div class="app">
+      <!-- Logi Ana Marka Başlığı, Canlı Donanım ve Hızlı Araçlar -->
+      <section class="hw-bar">
+        <div class="hw-top">
+          <div class="hero-brand">
+            <div class="hero-title-row">
+              <h1 class="hero-wordmark">Logi</h1>
+              <span class="hero-tagline" data-i18n="heroTagline">Sistem Optimizasyon, Performans &amp; Sürücü Kontrol Paneli</span>
+            </div>
+            <div class="hw-meta" id="hw-meta">
+              <b id="hw-cpu">İşlemci okunuyor…</b>
+              <span class="sep">·</span>
+              <b id="hw-gpu">GPU okunuyor…</b>
+              <span class="sep">·</span>
+              <span id="hw-ram">-- GB RAM</span>
+              <span class="sep">·</span>
+              <span id="hw-os">Windows</span>
+            </div>
+          </div>
+          <div class="hero-mascot" title="Alpologi">
+            <img class="hero-mascot-img" src="data:image/png;base64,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" alt="Alpologi" draggable="false" />
+          </div>
+        </div>
+        <div class="util-row">
+          <button type="button" class="tool-btn" id="btn-shortcut" data-i18n-title="shortcutTitle" title="Masaüstüne kısayol oluştur">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            <span data-i18n="btnShortcut">Masaüstü Kısayolu</span>
+          </button>
+          <button type="button" class="tool-btn" id="btn-export" data-i18n-title="exportTitle" title="Mevcut ayarları export_profile.json olarak dışa aktar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span data-i18n="btnExport">Dışa Aktar</span>
+          </button>
+          <button type="button" class="tool-btn" id="btn-import" data-i18n-title="importTitle" title="Format sonrası profil JSON dosyasından geri yükle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span data-i18n="btnImport">Geri Yükle</span>
+          </button>
+          <button type="button" class="tool-btn" id="btn-gpupdate" data-i18n-title="gpupdateTitle" title="Arka planda gpupdate /force çalıştır">
+            gpupdate /force
+          </button>
+        </div>
+      </section>
+
+      <!-- Şeffaflık & Bilgilendirme Kutusu (Info Callout) -->
+      <section class="info-callout" aria-label="Performans Şeffaflık Bilgilendirmesi">
+        <div class="info-main">
+          <div class="info-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          </div>
+          <div class="info-copy">
+            <h3 data-i18n="infoTitle">Şeffaf Performans Notu · Gerçekçi Beklenti</h3>
+            <p data-i18n-html="infoBody">
+              Donanım değişikliği yapılmadıkça yazılımsal ayarlar <strong>ortalama FPS değerini aşırı yükseltmez</strong>.
+              Bu paneldeki tüm ilkeler, servis kontrolleri ve gecikme düzenlemeleri; arka plan yükünü ve kesme (interrupt) gürültüsünü azaltarak
+              <strong>frametime tutarlılığı sağlamak</strong>, anlık takılmaları (<strong>stutter</strong>) önlemek ve
+              <strong>sistem / giriş gecikmesini (input lag)</strong> düşürmek için tasarlanmıştır. Tüm ayarlar tek tıkla geri alınabilir.
+            </p>
+          </div>
+        </div>
+        <div class="info-stat">
+          <div class="opt-counter"><span id="total-opt">0</span> / <span id="total-all">28</span><small data-i18n="lblOptimized">Optimize</small></div>
+          <div class="info-btns">
+            <button type="button" class="tool-btn primary" id="btn-recommended" data-i18n="btnRecommended">Önerilenleri Uygula</button>
+            <button type="button" class="tool-btn danger" id="btn-reset-all" data-i18n="btnResetAll">Varsayılana Dön</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Modül Sekmeleri -->
+      <div class="nav-row">
+        <div class="seg" id="tab-seg" role="tablist">
+          <span class="seg-ind" id="tab-ind" style="--idx:0"></span>
+          <button type="button" class="active" data-tab="all" role="tab" data-i18n="tabAll">Tüm Modüller</button>
+          <button type="button" data-tab="policy" role="tab" data-i18n="tabPolicy">İlke &amp; Tweaks</button>
+          <button type="button" data-tab="services" role="tab" data-i18n="tabServices">Servisler</button>
+          <button type="button" data-tab="power" role="tab" data-i18n="tabPower">Güç &amp; Görevler</button>
+          <button type="button" data-tab="drivers" role="tab" data-i18n="tabDrivers">DDU &amp; Sürücü</button>
+        </div>
+      </div>
+
+      <!-- 2 Sütunlu OLED Kart Yerleşimi -->
+      <main class="grid" id="main-grid">
+        <div class="col" id="col-left">
+          <!-- MODÜL 1: Group Policy -->
+          <section class="deck" data-group="policy">
+            <div class="deck-head">
+              <div>
+                <h2 class="deck-title" data-i18n="deckPolicyTitle">Group Policy İlkeleri</h2>
+                <div class="deck-sub" data-i18n="deckPolicySub">gpedit.msc kayıt defteri karşılıkları · değişiklik sonrası otomatik gpupdate /force</div>
+              </div>
+              <div class="deck-count" id="cnt-policy">0 / 6</div>
+            </div>
+            <div class="opt-list" id="list-policy"></div>
+          </section>
+
+          <!-- MODÜL 3: WinUtil Tarzı Performans & Input Lag Tweaks -->
+          <section class="deck" data-group="policy">
+            <div class="deck-head">
+              <div>
+                <h2 class="deck-title" data-i18n="deckTweaksTitle">Performans ve Giriş Gecikmesi</h2>
+                <div class="deck-sub" data-i18n="deckTweaksSub">WinUtil tarzı fare ivmesi, MMCSS, ağ kısıtlaması ve GameDVR ayarları</div>
+              </div>
+              <div class="deck-count" id="cnt-tweaks">0 / 8</div>
+            </div>
+            <div class="opt-list" id="list-tweaks"></div>
+            <div class="deck-foot">
+              <span data-i18n="explorerFoot">Sağ tık menüsü ve Explorer ilkeleri için Gezgin'i yenileyebilirsiniz.</span>
+              <button type="button" class="tool-btn" id="btn-explorer" data-i18n="btnExplorer">Explorer Yenile</button>
+            </div>
+          </section>
+
+          <!-- MODÜL 4: Güç Planı & Zamanlanmış Görevler -->
+          <section class="deck" data-group="power">
+            <div class="deck-head">
+              <div>
+                <h2 class="deck-title" data-i18n="deckPowerTitle">Güç Planı ve Zamanlanmış Görevler</h2>
+                <div class="deck-sub" data-i18n="deckPowerSub">Ultimate Performance şeması ve arka plan telemetri görevleri</div>
+              </div>
+              <div class="deck-count" id="cnt-power">0 / 6</div>
+            </div>
+
+            <div class="power-hero">
+              <div>
+                <div class="power-state default" id="power-badge">Aktif Güç Şeması</div>
+                <div class="power-name" id="power-name">Okunuyor…</div>
+                <span class="power-guid" id="power-guid">GUID: —</span>
+              </div>
+              <button type="button" class="switch" id="sw-ultimate" aria-label="Ultimate Performance Güç Planı"></button>
+            </div>
+
+            <div class="opt-list" id="list-tasks" style="margin-top:0;border-top:0"></div>
+          </section>
+        </div>
+
+        <div class="col" id="col-right">
+          <!-- MODÜL 2: Minimal Servis Optimizasyonu -->
+          <section class="deck" data-group="services">
+            <div class="deck-head">
+              <div>
+                <h2 class="deck-title" data-i18n="deckServicesTitle">Minimal Servis Optimizasyonu</h2>
+                <div class="deck-sub ok" data-i18n="deckServicesSub">Xbox ve Bluetooth servisleri kapsam dışı · tam geri alınabilir</div>
+              </div>
+              <div class="deck-count" id="cnt-services">0 / 9</div>
+            </div>
+            <div class="opt-list" id="list-services"></div>
+          </section>
+
+          <!-- MODÜL 5: Gömülü DDU, Safe Mode & Sürücü Merkezi -->
+          <section class="deck" data-group="drivers">
+            <div class="deck-head">
+              <div>
+                <h2 class="deck-title" data-i18n="deckDriversTitle">DDU, Güvenli Mod ve Sürücü Merkezi</h2>
+                <div class="deck-sub" id="safe-sub">Önyükleme durumu kontrol ediliyor…</div>
+              </div>
+              <div class="deck-count" id="ddu-status-lbl">—</div>
+            </div>
+
+            <div class="act-grid cols-1">
+              <button type="button" class="act-btn white" id="btn-ddu">
+                <div class="act-ico">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                </div>
+                <div>
+                  <b data-i18n="btnDduTitle">Gömülü DDU Başlat (Yönetici)</b>
+                  <small id="ddu-path-sub">DDU\Display Driver Uninstaller.exe</small>
+                </div>
+              </button>
+            </div>
+
+            <div class="act-grid" style="margin-top:12px">
+              <button type="button" class="act-btn amber" id="btn-safe-enter">
+                <div class="act-ico">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </div>
+                <div>
+                  <b data-i18n="btnSafeEnterTitle">Güvenli Modda Başlat</b>
+                  <small data-i18n="btnSafeEnterSub">safeboot minimal · yeniden başlat</small>
+                </div>
+              </button>
+              <button type="button" class="act-btn green" id="btn-safe-exit">
+                <div class="act-ico">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </div>
+                <div>
+                  <b data-i18n="btnSafeExitTitle">Normal Moda Dön</b>
+                  <small data-i18n="btnSafeExitSub">safeboot bayrağını temizle</small>
+                </div>
+              </button>
+            </div>
+
+            <div class="sub-sec">
+              <div class="sub-lbl">
+                <span data-i18n="cleanSecTitle">Geçici Dosya &amp; DirectX Shader Cache Temizleyici</span>
+                <span class="clean-status" id="clean-status-lbl">Henüz temizlenmedi</span>
+              </div>
+              <button type="button" class="act-btn cyan" id="btn-clean-cache" style="width:100%">
+                <div class="act-ico">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                </div>
+                <div style="min-width:0;flex:1">
+                  <b id="clean-btn-title">Geçici Dosyaları Temizle</b>
+                  <small id="clean-btn-sub">%TEMP% · C:\Windows\Temp · Prefetch (kilitli dosyalar güvenle atlanır)</small>
+                </div>
+              </button>
+              <label class="shader-tick" for="chk-shader-cache">
+                <input type="checkbox" id="chk-shader-cache">
+                <span class="tick-box" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </span>
+                <span class="tick-copy">
+                  <b data-i18n="shaderTickTitle">DirectX Shader Cache (%LOCALAPPDATA%\D3DSCache) dahil et</b>
+                  <small data-i18n="shaderTickDesc">Sürücü değişimi veya oyun içi gölgelendirici takılmalarında işaretleyin · oyunlar ilk açılışta shader derleyebilir.</small>
+                </span>
+              </label>
+            </div>
+
+            <div class="sub-sec">
+              <div class="sub-lbl">
+                <span data-i18n="driverSecTitle">Resmi Sürücü İndirme Yönlendirmeleri</span>
+                <span style="font-family:var(--mono);font-size:10.5px;color:var(--mute)" data-i18n="defaultBrowser">Varsayılan Tarayıcı</span>
+              </div>
+              <div class="driver-list">
+                <button type="button" class="driver-btn" data-driver="amd_chipset">
+                  <div>
+                    <b>AMD Chipset Drivers</b>
+                    <small>amd.com/en/support/download/drivers.html</small>
+                  </div>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                </button>
+                <button type="button" class="driver-btn" data-driver="amd_gpu">
+                  <div>
+                    <b>AMD Radeon GPU Drivers</b>
+                    <small>amd.com/en/support/download/drivers.html</small>
+                  </div>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                </button>
+                <button type="button" class="driver-btn" data-driver="nvidia_gpu">
+                  <div>
+                    <b>NVIDIA GeForce GPU Drivers</b>
+                    <small>nvidia.com/en-us/geforce/drivers</small>
+                  </div>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                </button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+</div>
+
+<!-- Onay Modalı (window.confirm yerine OLED modal) -->
+<div class="modal-backdrop" id="modal-bg" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal-card">
+    <h3 id="modal-title">İşlem Onayı</h3>
+    <p id="modal-desc"></p>
+    <div class="modal-code" id="modal-code" style="display:none"></div>
+    <div class="modal-actions">
+      <button type="button" class="tool-btn" id="modal-cancel" data-i18n="modalCancel">Vazgeç</button>
+      <button type="button" class="tool-btn primary" id="modal-confirm" data-i18n="modalConfirm">Onayla</button>
+    </div>
+  </div>
+</div>
+
+<!-- Anlık Bildirim (Toast) Alanı -->
+<div class="toast-wrap" id="toast-wrap" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  const $ = s => document.querySelector(s);
+  const $$ = s => Array.from(document.querySelectorAll(s));
+
+  const I18N = {
+    tr: {
+      docTitle: "Logi · Optimizasyon & Sürücü Paneli",
+      tbRefresh: "Canlı Durumu Yenile",
+      tbMin: "Simge Durumuna Küçült (_)",
+      tbMax: "Tam Ekran / Önceki Boyut",
+      tbRestore: "Önceki Boyuta Döndür",
+      tbTray: "Sistem Tepsisine Al",
+      tbClose: "Kapat (Sistem Tepsisine Gizle)",
+      heroTagline: "Sistem Optimizasyon, Performans & Sürücü Kontrol Paneli",
+      shortcutTitle: "Masaüstüne kısayol oluştur",
+      btnShortcut: "Masaüstü Kısayolu",
+      exportTitle: "Mevcut ayarları export_profile.json olarak dışa aktar",
+      btnExport: "Dışa Aktar",
+      importTitle: "Format sonrası profil JSON dosyasından geri yükle",
+      btnImport: "Geri Yükle",
+      gpupdateTitle: "Arka planda gpupdate /force çalıştır",
+      infoTitle: "Şeffaf Performans Notu · Gerçekçi Beklenti",
+      infoBody: "Donanım değişikliği yapılmadıkça yazılımsal ayarlar <strong>ortalama FPS değerini aşırı yükseltmez</strong>. Bu paneldeki tüm ilkeler, servis kontrolleri ve gecikme düzenlemeleri; arka plan yükünü ve kesme (interrupt) gürültüsünü azaltarak <strong>frametime tutarlılığı sağlamak</strong>, anlık takılmaları (<strong>stutter</strong>) önlemek ve <strong>sistem / giriş gecikmesini (input lag)</strong> düşürmek için tasarlanmıştır. Tüm ayarlar tek tıkla geri alınabilir.",
+      lblOptimized: "Optimize",
+      btnRecommended: "Önerilenleri Uygula",
+      btnResetAll: "Varsayılana Dön",
+      tabAll: "Tüm Modüller",
+      tabPolicy: "İlke & Tweaks",
+      tabServices: "Servisler",
+      tabPower: "Güç & Görevler",
+      tabDrivers: "DDU & Sürücü",
+      deckPolicyTitle: "Group Policy İlkeleri",
+      deckPolicySub: "gpedit.msc kayıt defteri karşılıkları · değişiklik sonrası otomatik gpupdate /force",
+      deckTweaksTitle: "Performans ve Giriş Gecikmesi",
+      deckTweaksSub: "WinUtil tarzı fare ivmesi, MMCSS, ağ kısıtlaması ve GameDVR ayarları",
+      explorerFoot: "Sağ tık menüsü ve Explorer ilkeleri için Gezgin'i yenileyebilirsiniz.",
+      btnExplorer: "Explorer Yenile",
+      deckPowerTitle: "Güç Planı ve Zamanlanmış Görevler",
+      deckPowerSub: "Ultimate Performance şeması ve arka plan telemetri görevleri",
+      deckServicesTitle: "Minimal Servis Optimizasyonu",
+      deckServicesSub: "Xbox ve Bluetooth servisleri kapsam dışı · tam geri alınabilir",
+      deckDriversTitle: "DDU, Güvenli Mod ve Sürücü Merkezi",
+      btnDduTitle: "Gömülü DDU Başlat (Yönetici)",
+      btnSafeEnterTitle: "Güvenli Modda Başlat",
+      btnSafeEnterSub: "safeboot minimal · yeniden başlat",
+      btnSafeExitTitle: "Normal Moda Dön",
+      btnSafeExitSub: "safeboot bayrağını temizle",
+      cleanSecTitle: "Geçici Dosya & DirectX Shader Cache Temizleyici",
+      shaderTickTitle: "DirectX Shader Cache (%LOCALAPPDATA%\\D3DSCache) dahil et",
+      shaderTickDesc: "Sürücü değişimi veya oyun içi gölgelendirici takılmalarında işaretleyin · oyunlar ilk açılışta shader derleyebilir.",
+      driverSecTitle: "Resmi Sürücü İndirme Yönlendirmeleri",
+      defaultBrowser: "Varsayılan Tarayıcı",
+      modalCancel: "Vazgeç",
+      modalConfirm: "Onayla",
+      toastOk: "TAMAM",
+      toastWarn: "UYARI",
+      toastErr: "HATA",
+      noBridge: "Python masaüstü köprüsü (window.pywebview.api) henüz hazır değil.",
+      apiErr: "API hatası: ",
+      cpuUnknown: "İşlemci okunamadı",
+      gpuUnknown: "GPU okunamadı",
+      noAdminBoot: "Yönetici İzni Yok · Salt Okunur",
+      adminLbl: "Yönetici",
+      bootNormal: "Normal Önyükleme",
+      bootSafeMin: "Güvenli Mod (Minimal)",
+      bootSafeNet: "Güvenli Mod (Ağ Desteği)",
+      safeActiveSub: "Sistem şu an Güvenli Modda · DDU çalıştırmaya hazır",
+      safeFlagSub: "Safeboot bayrağı ayarlı · Bir sonraki açılışta Güvenli Mod başlayacak",
+      safeNormalSub: "Normal Önyükleme aktif · Sürücü temizliği için Güvenli Mod önerilir",
+      dduReady: "DDU Hazır",
+      dduMissing: "DDU Eksik",
+      dduPathOk: "Gömülü veya yerel DDU doğrulandı · Yönetici yetkisiyle başlatılır",
+      dduPathMissing: "DDU\\Display Driver Uninstaller.exe bulunamadı (Logi.exe yanına DDU klasörü koyun)",
+      cleanNever: "Henüz temizlenmedi",
+      cleanLast: (sz, t) => `Son temizlik: ${sz} · ${t}`,
+      cleanBtnWithShader: "Temp + DirectX Shader Cache Temizle",
+      cleanBtnNoShader: "Geçici Dosyaları Temizle",
+      cleanSubWithShader: "%TEMP% · C:\\Windows\\Temp · Prefetch · D3DSCache (kilitli dosyalar güvenle atlanır)",
+      cleanSubNoShader: "%TEMP% · C:\\Windows\\Temp · Prefetch (DirectX Shader Cache korunur)",
+      cleanBusyWithShader: "Temp ve Shader Cache taranıyor…",
+      cleanBusyNoShader: "Geçici dosyalar taranıyor…",
+      stOptimized: "Optimize",
+      stDefault: "Varsayılan",
+      stMissing: "Sistemde Yok",
+      stSvcDisabled: "Optimize · Devre Dışı",
+      stSvcRunning: "Çalışıyor",
+      stTaskDisabled: "Devre Dışı",
+      stTaskActive: "Aktif",
+      pwrUltimate: "Ultimate Performance Aktif",
+      pwrStandard: "Standart Güç Planı",
+      pwrUnknown: "Bilinmiyor",
+      toastRefreshed: "Canlı sistem ve servis durumları yenilendi.",
+      toastApplyingRec: "Önerilen optimizasyonlar uygulanıyor…",
+      toastSettingUpdated: "Ayar güncellendi.",
+      toastHiddenTray: "Uygulama sistem tepsisine küçültüldü.",
+      toastShortcutOk: "Masaüstü kısayolu oluşturuldu: Logi.lnk",
+      toastGpupdateOk: "Grup İlkesi yenilemesi (gpupdate /force) arka planda başlatıldı.",
+      toastExplorerOk: "Windows Gezgini (explorer.exe) yeniden başlatıldı.",
+      toastExportOk: "Profil dışa aktarıldı.",
+      toastImportOk: "Profil başarıyla geri yüklendi.",
+      toastRecDone: "Önerilen optimizasyonlar uygulandı (Yazıcı ve Windows Search korundu).",
+      toastResetDone: "Tüm ayarlar Windows varsayılan değerine geri döndürüldü.",
+      toastDduStarted: "Display Driver Uninstaller (DDU) yönetici izniyle başlatıldı.",
+      toastSafeEnter: "Güvenli Mod (Minimal) ayarlandı. Sistem yeniden başlatılıyor...",
+      toastSafeExit: "Güvenli Mod bayrağı temizlendi. Sonraki açılış Normal Modda olacak.",
+      toastDriverOpen: "Resmi sürücü sayfası tarayıcıda açıldı.",
+      toastCreatorOpen: "Creator Alpologi (@ceddstark) X profili açıldı.",
+      toastCleanDone: (sz, inc) => inc
+        ? `Temizlik tamamlandı: ${sz} geçici dosya ve DirectX Shader Cache temizlendi.`
+        : `Temizlik tamamlandı: ${sz} geçici dosya temizlendi (Shader Cache korundu).`,
+      modalResetTitle: "Tüm Ayarları Varsayılana Döndür",
+      modalResetDesc: "Tüm Group Policy ilkeleri, servis başlangıç türleri, performans tweak'leri, güç planı ve zamanlanmış görevler Windows varsayılan değerlerine geri alınacak.",
+      modalResetBtn: "Varsayılana Döndür",
+      modalSafeTitle: "Güvenli Modda Yeniden Başlat",
+      modalSafeDesc: "Açık belgelerinizi kaydettiğinizden emin olun. Aşağıdaki komut uygulanacak ve sistem 3 saniye içinde Güvenli Mod (Minimal) olarak yeniden başlatılacaktır.",
+      modalSafeBtn: "Güvenli Modda Başlat",
+      toastTogglePolicy: (name, on) => `${name} ${on ? "optimize edildi" : "varsayılan değere döndürüldü"}. (gpupdate /force arka planda çalıştırıldı)`,
+      toastToggleService: (name, on) => `${name} ${on ? "devre dışı bırakıldı ve durduruldu." : "varsayılan başlangıç türüne döndürüldü."}`,
+      toastToggleTweak: (name, on) => `${name} ${on ? "etkinleştirildi." : "varsayılana döndürüldü."}`,
+      toastToggleTask: (name, on) => `${name} ${on ? "devre dışı bırakıldı." : "yeniden etkinleştirildi."}`,
+      toastTogglePower: on => on ? "Ultimate Performance güç planı aktif edildi." : "Dengeli güç planına geri dönüldü.",
+      toastLangSwitched: "Dil Türkçe olarak değiştirildi.",
+      tipLabel: "KONUM & İŞLEM"
+    },
+    en: {
+      docTitle: "Logi · System Optimizer & Driver Control Panel",
+      tbRefresh: "Refresh Live Status",
+      tbMin: "Minimize (_)",
+      tbMax: "Maximize / Restore",
+      tbRestore: "Restore Window Size",
+      tbTray: "Minimize to System Tray",
+      tbClose: "Close (Hide to System Tray)",
+      heroTagline: "System Optimization, Low-Latency & Driver Control Panel",
+      shortcutTitle: "Create Desktop shortcut",
+      btnShortcut: "Desktop Shortcut",
+      exportTitle: "Export current configuration to export_profile.json",
+      btnExport: "Export Profile",
+      importTitle: "Restore configuration from JSON backup after OS reinstall",
+      btnImport: "Import Profile",
+      gpupdateTitle: "Run silent gpupdate /force in background",
+      infoTitle: "Transparent Performance Note · Realistic Expectations",
+      infoBody: "Without hardware upgrades, software tweaks will <strong>not dramatically increase average FPS</strong>. Every policy, service control, and latency adjustment here is engineered to reduce background load and interrupt noise—delivering <strong>consistent frametimes</strong>, eliminating <strong>micro-stutter</strong>, and lowering <strong>system / input lag</strong>. Every change is 100% reversible.",
+      lblOptimized: "Optimized",
+      btnRecommended: "Apply Recommended",
+      btnResetAll: "Reset Defaults",
+      tabAll: "All Modules",
+      tabPolicy: "Policies & Tweaks",
+      tabServices: "Services",
+      tabPower: "Power & Tasks",
+      tabDrivers: "DDU & Drivers",
+      deckPolicyTitle: "Group Policy Controls",
+      deckPolicySub: "gpedit.msc Registry equivalents · automatic silent gpupdate /force after changes",
+      deckTweaksTitle: "Performance & Input Lag Tweaks",
+      deckTweaksSub: "WinUtil-style mouse acceleration, MMCSS, network throttling & GameDVR controls",
+      explorerFoot: "Restart Windows Explorer to apply classic context menu & Explorer policies.",
+      btnExplorer: "Restart Explorer",
+      deckPowerTitle: "Power Plan & Scheduled Tasks",
+      deckPowerSub: "Ultimate Performance power scheme and background telemetry tasks",
+      deckServicesTitle: "Minimal Service Optimization",
+      deckServicesSub: "Xbox & Bluetooth services untouched · fully reversible",
+      deckDriversTitle: "DDU, Safe Mode & Driver Hub",
+      btnDduTitle: "Launch Embedded DDU (Admin)",
+      btnSafeEnterTitle: "Reboot to Safe Mode",
+      btnSafeEnterSub: "safeboot minimal · restart PC",
+      btnSafeExitTitle: "Return to Normal Mode",
+      btnSafeExitSub: "clear safeboot boot flag",
+      cleanSecTitle: "Temporary Files & DirectX Shader Cache Cleaner",
+      shaderTickTitle: "Include DirectX Shader Cache (%LOCALAPPDATA%\\D3DSCache)",
+      shaderTickDesc: "Check after GPU driver swaps or shader stutter · games may recompile shaders on first launch.",
+      driverSecTitle: "Official Driver Download Links",
+      defaultBrowser: "Default Browser",
+      modalCancel: "Cancel",
+      modalConfirm: "Confirm",
+      toastOk: "OK",
+      toastWarn: "WARN",
+      toastErr: "ERROR",
+      noBridge: "Python desktop bridge (window.pywebview.api) is not ready yet.",
+      apiErr: "API error: ",
+      cpuUnknown: "CPU unavailable",
+      gpuUnknown: "GPU unavailable",
+      noAdminBoot: "No Admin Rights · Read Only",
+      adminLbl: "Admin",
+      bootNormal: "Normal Boot",
+      bootSafeMin: "Safe Mode (Minimal)",
+      bootSafeNet: "Safe Mode (Networking)",
+      safeActiveSub: "Currently in Safe Mode · Ready to run DDU cleanly",
+      safeFlagSub: "Safeboot flag set · Next restart will boot into Safe Mode",
+      safeNormalSub: "Normal Boot active · Safe Mode is recommended before running DDU",
+      dduReady: "DDU Ready",
+      dduMissing: "DDU Missing",
+      dduPathOk: "Embedded or local DDU verified · Launches with Admin rights",
+      dduPathMissing: "DDU\\Display Driver Uninstaller.exe not found (place DDU folder next to Logi.exe)",
+      cleanNever: "Not cleaned yet",
+      cleanLast: (sz, t) => `Last cleaned: ${sz} · ${t}`,
+      cleanBtnWithShader: "Clean Temp + DirectX Shader Cache",
+      cleanBtnNoShader: "Clean Temporary Files",
+      cleanSubWithShader: "%TEMP% · C:\\Windows\\Temp · Prefetch · D3DSCache (locked files safely skipped)",
+      cleanSubNoShader: "%TEMP% · C:\\Windows\\Temp · Prefetch (DirectX Shader Cache kept)",
+      cleanBusyWithShader: "Scanning Temp & Shader Cache…",
+      cleanBusyNoShader: "Scanning temporary files…",
+      stOptimized: "Optimized",
+      stDefault: "Default",
+      stMissing: "Not Present",
+      stSvcDisabled: "Optimized · Disabled",
+      stSvcRunning: "Running",
+      stTaskDisabled: "Disabled",
+      stTaskActive: "Active",
+      pwrUltimate: "Ultimate Performance Active",
+      pwrStandard: "Standard Power Plan",
+      pwrUnknown: "Unknown",
+      toastRefreshed: "Live system and service states refreshed.",
+      toastApplyingRec: "Applying recommended optimizations…",
+      toastSettingUpdated: "Setting updated.",
+      toastHiddenTray: "App minimized to the system tray.",
+      toastShortcutOk: "Desktop shortcut created: Logi.lnk",
+      toastGpupdateOk: "Group Policy refresh (gpupdate /force) started in background.",
+      toastExplorerOk: "Windows Explorer (explorer.exe) restarted.",
+      toastExportOk: "Profile exported successfully.",
+      toastImportOk: "Profile restored successfully.",
+      toastRecDone: "Recommended optimizations applied (Printer & Windows Search kept).",
+      toastResetDone: "All settings restored to Windows defaults.",
+      toastDduStarted: "Display Driver Uninstaller (DDU) launched with Admin rights.",
+      toastSafeEnter: "Safe Mode (Minimal) configured. Restarting system...",
+      toastSafeExit: "Safe Mode boot flag cleared. Next boot will start in Normal Mode.",
+      toastDriverOpen: "Official driver download page opened in your browser.",
+      toastCreatorOpen: "Opened Creator Alpologi (@ceddstark) X profile.",
+      toastCleanDone: (sz, inc) => inc
+        ? `Cleanup complete: ${sz} of temp files and DirectX Shader Cache freed.`
+        : `Cleanup complete: ${sz} of temp files freed (Shader Cache kept).`,
+      modalResetTitle: "Reset All Settings to Defaults",
+      modalResetDesc: "All Group Policy rules, service startup types, performance tweaks, power plan, and scheduled tasks will be reverted to Windows default values.",
+      modalResetBtn: "Reset to Defaults",
+      modalSafeTitle: "Restart into Safe Mode",
+      modalSafeDesc: "Save all open work first. The command below will be applied and Windows will restart into Safe Mode (Minimal) in 3 seconds.",
+      modalSafeBtn: "Reboot to Safe Mode",
+      toastTogglePolicy: (name, on) => `${name} ${on ? "optimized" : "restored to default"}. (gpupdate /force running in background)`,
+      toastToggleService: (name, on) => `${name} ${on ? "disabled and stopped." : "restored to default startup type."}`,
+      toastToggleTweak: (name, on) => `${name} ${on ? "enabled." : "restored to default."}`,
+      toastToggleTask: (name, on) => `${name} ${on ? "disabled." : "re-enabled."}`,
+      toastTogglePower: on => on ? "Ultimate Performance power plan activated." : "Switched back to Balanced power plan.",
+      toastLangSwitched: "Language switched to English.",
+      tipLabel: "TARGET & ACTION"
+    }
+  };
+
+  const POLICIES = [
+    {
+      id: "qos_limit",
+      title: { tr: "QoS Bant Genişliği Kısıtlamasını Kaldır", en: "Remove QoS Bandwidth Reservation" },
+      desc: { tr: "Windows'un ağ paket zamanlayıcısı için ayırdığı bant genişliği sınırını sıfırlar.", en: "Removes Windows' default 20% reservable QoS network bandwidth cap." },
+      detail: "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Psched → NonBestEffortLimit = 0 (DWORD) + gpupdate /force"
+    },
+    {
+      id: "uwp_background",
+      title: { tr: "Arka Plan UWP Uygulamalarını Engelle", en: "Block Background UWP Apps" },
+      desc: { tr: "Microsoft Store uygulamalarının arka planda işlemci ve bellek tüketmesini kapatır.", en: "Prevents Microsoft Store apps from consuming CPU and RAM in the background." },
+      detail: "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy → LetAppsRunInBackground = 2 (DWORD)"
+    },
+    {
+      id: "telemetry",
+      title: { tr: "Telemetri ve Tanılama Verisini Kapat", en: "Disable Telemetry & Diagnostics" },
+      desc: { tr: "Windows'un arka planda kullanım ve tanılama verisi göndermesini kapatır.", en: "Disables Windows diagnostic and telemetry data collection at policy level." },
+      detail: "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection → AllowTelemetry = 0 (DWORD)"
+    },
+    {
+      id: "wu_manual",
+      title: { tr: "Windows Update Otomatik İndirmeyi Durdur", en: "Pause Automatic Windows Update Downloads" },
+      desc: { tr: "Güncellemeleri otomatik indirmek yerine sizin onayınızla indirilecek şekilde ayarlar.", en: "Switches Windows Updates to notify before downloading and installing." },
+      detail: "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU → NoAutoUpdate = 0, AUOptions = 2"
+    },
+    {
+      id: "wu_drivers",
+      title: { tr: "Windows Update Sürücü Kurulumunu Engelle", en: "Exclude Drivers from Windows Updates" },
+      desc: { tr: "Windows Update'in mevcut ekran kartı ve chipset sürücülerinin üzerine yazmasını engeller.", en: "Stops Windows Update from overwriting your GPU and chipset drivers." },
+      detail: "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate → ExcludeWUDriversInQualityUpdate = 1"
+    },
+    {
+      id: "wer_policy",
+      title: { tr: "Windows Hata Raporlamayı (WER) Kapat", en: "Disable Windows Error Reporting (WER)" },
+      desc: { tr: "Uygulama çökmeleri sonrası otomatik hata raporu toplanmasını ve gönderilmesini kapatır.", en: "Disables automatic crash report collection and background upload." },
+      detail: "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Error Reporting → Disabled = 1 (DWORD)"
+    }
+  ];
+
+  const SERVICES = [
+    {
+      id: "DiagTrack",
+      title: "DiagTrack",
+      desc: { tr: "Arka planda çalışan Windows telemetri ve kullanıcı deneyimi veri akışını durdurur.", en: "Stops the background Connected User Experiences and Telemetry stream." },
+      detail: { tr: "Hizmetler (sc.exe) → sc config DiagTrack start= disabled & sc stop DiagTrack", en: "Services (sc.exe) → sc config DiagTrack start= disabled & sc stop DiagTrack" },
+      tag: { tr: "Önerilen", en: "Recommended" },
+      caution: false
+    },
+    {
+      id: "dmwappushservice",
+      title: "dmwappushservice",
+      desc: { tr: "Telemetriyle ilişkili WAP push mesaj yönlendirme servisini devre dışı bırakır.", en: "Disables the telemetry-related WAP Push Message Routing service." },
+      detail: { tr: "Hizmetler (sc.exe) → sc config dmwappushservice start= disabled & sc stop", en: "Services (sc.exe) → sc config dmwappushservice start= disabled & sc stop" },
+      tag: { tr: "Önerilen", en: "Recommended" },
+      caution: false
+    },
+    {
+      id: "SysMain",
+      title: "SysMain (Superfetch)",
+      desc: { tr: "SSD ve NVMe disklerde gereksiz arka plan önbellekleme okumalarını durdurur.", en: "Stops unnecessary background disk preloading on SSD and NVMe drives." },
+      detail: { tr: "Hizmetler (sc.exe) → sc config SysMain start= disabled & sc stop SysMain", en: "Services (sc.exe) → sc config SysMain start= disabled & sc stop SysMain" },
+      tag: { tr: "SSD / NVMe", en: "SSD / NVMe" },
+      caution: false
+    },
+    {
+      id: "WSearch",
+      title: "WSearch (Windows Search)",
+      desc: { tr: "Arka plan dosya indekslemeyi kapatır; Başlat içi anlık dosya aramasını yavaşlatabilir.", en: "Disables background file indexing; may slow down Start Menu file search." },
+      detail: { tr: "Hizmetler (sc.exe) → sc config WSearch start= disabled & sc stop WSearch", en: "Services (sc.exe) → sc config WSearch start= disabled & sc stop WSearch" },
+      tag: { tr: "İsteğe Bağlı · Uyarı", en: "Optional · Caution" },
+      caution: true
+    },
+    {
+      id: "WerSvc",
+      title: "WerSvc",
+      desc: { tr: "Sistem çökmelerinde hata raporu oluşturan arka plan servisini devre dışı bırakır.", en: "Disables the Windows Error Reporting crash daemon." },
+      detail: { tr: "Hizmetler (sc.exe) → sc config WerSvc start= disabled & sc stop WerSvc", en: "Services (sc.exe) → sc config WerSvc start= disabled & sc stop WerSvc" },
+      tag: { tr: "Önerilen", en: "Recommended" },
+      caution: false
+    },
+    {
+      id: "RemoteRegistry",
+      title: "RemoteRegistry",
+      desc: { tr: "Uzaktan Kayıt Defteri erişimini devre dışı bırakır.", en: "Disables remote network registry access for better security." },
+      detail: { tr: "Hizmetler (sc.exe) → sc config RemoteRegistry start= disabled & sc stop RemoteRegistry", en: "Services (sc.exe) → sc config RemoteRegistry start= disabled & sc stop RemoteRegistry" },
+      tag: { tr: "Önerilen", en: "Recommended" },
+      caution: false
+    },
+    {
+      id: "Spooler",
+      title: "Spooler (Print Spooler)",
+      desc: { tr: "Yazıcı biriktiricisini kapatır; fiziksel yazıcı veya PDF yazdırma kullanıyorsanız açık bırakın.", en: "Disables the print queue; keep enabled if you use a physical printer or Print to PDF." },
+      detail: { tr: "Hizmetler (sc.exe) → sc config Spooler start= disabled & sc stop Spooler", en: "Services (sc.exe) → sc config Spooler start= disabled & sc stop Spooler" },
+      tag: { tr: "Donanım Bağımlı", en: "Hardware Dependent" },
+      caution: true
+    },
+    {
+      id: "MapsBroker",
+      title: "MapsBroker",
+      desc: { tr: "Çevrimdışı Windows Haritalar arka plan güncelleme servisini kapatır.", en: "Disables the offline Windows Maps background manager service." },
+      detail: { tr: "Hizmetler (sc.exe) → sc config MapsBroker start= disabled & sc stop MapsBroker", en: "Services (sc.exe) → sc config MapsBroker start= disabled & sc stop MapsBroker" },
+      tag: { tr: "Önerilen", en: "Recommended" },
+      caution: false
+    },
+    {
+      id: "RetailDemo",
+      title: "RetailDemo",
+      desc: { tr: "Mağaza teşhir cihazları için kullanılan demo servisini devre dışı bırakır.", en: "Disables the store display retail demo service." },
+      detail: { tr: "Hizmetler (sc.exe) → sc config RetailDemo start= disabled & sc stop RetailDemo", en: "Services (sc.exe) → sc config RetailDemo start= disabled & sc stop RetailDemo" },
+      tag: { tr: "Önerilen", en: "Recommended" },
+      caution: false
+    }
+  ];
+
+  const TWEAKS = [
+    {
+      id: "gamedvr",
+      title: { tr: "GameDVR ve Arka Plan Kaydını Kapat", en: "Disable GameDVR & Background Capture" },
+      desc: { tr: "Oyunlarda arka plan klip kaydını kapatır; Xbox Game Bar açık ve kullanılabilir kalır.", en: "Disables background clip recording in games while keeping Xbox Game Bar usable." },
+      detail: "HKCU\\System\\GameConfigStore (GameDVR_Enabled = 0) & HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\GameDVR (AllowGameDVR = 0)"
+    },
+    {
+      id: "mouse_accel",
+      title: { tr: "Windows Fare İvmesini Kapat (Enhance Pointer Precision)", en: "Disable Mouse Acceleration (Enhance Pointer Precision)" },
+      desc: { tr: "İşaretçi hassasiyetini kapatarak oturum yenilemeden anında saf 1:1 fare girdisi sağlar.", en: "Turns off pointer precision for immediate 1:1 raw mouse movement without relogging." },
+      detail: "HKCU\\Control Panel\\Mouse → MouseSpeed = \"0\", Threshold1/2 = \"0\" + Win32 SPI_SETMOUSE"
+    },
+    {
+      id: "mmcss_resp",
+      title: { tr: "MMCSS Sistem Yanıt Süresi", en: "MMCSS System Responsiveness" },
+      desc: { tr: "Multimedya zamanlayıcısının arka plan görevleri için ayırdığı işlemci rezervini kaldırır.", en: "Removes the multimedia scheduler's CPU reservation for background tasks." },
+      detail: "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile → SystemResponsiveness = 0"
+    },
+    {
+      id: "net_throttling",
+      title: { tr: "Ağ Kısıtlamasını Kaldır (Network Throttling)", en: "Disable Network Throttling Index" },
+      desc: { tr: "Multimedya oynatımı sırasında Windows'un uyguladığı ağ paketi sınırlamasını kapatır.", en: "Disables Windows network packet throttling during multimedia playback." },
+      detail: "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile → NetworkThrottlingIndex = 0xFFFFFFFF"
+    },
+    {
+      id: "hibernation",
+      title: { tr: "Hibernation (Hazırda Bekletme) Kapat", en: "Disable Hibernation (hiberfil.sys)" },
+      desc: { tr: "Hazırda bekletme modunu kapatır ve diskteki hazırda bekletme dosyasını temizleyerek yer açar.", en: "Disables Windows hibernation mode and reclaims SSD space used by hiberfil.sys." },
+      detail: "Komut / Command → powercfg -h off (Varsayılan / Default: powercfg -h on)"
+    },
+    {
+      id: "menu_delay",
+      title: { tr: "Menü Açılış Gecikmesini Sıfırla", en: "Zero Menu Show Delay" },
+      desc: { tr: "Windows alt menülerinin üzerine gelindiğindeki bekleme süresini anlık hale getirir.", en: "Reduces Windows submenu hover opening delay from 400 ms down to 0 ms." },
+      detail: "HKCU\\Control Panel\\Desktop → MenuShowDelay = \"0\" (Varsayılan / Default: \"400\")"
+    },
+    {
+      id: "win11_context",
+      title: { tr: "Windows 11 Klasik Sağ Tık Menüsü", en: "Windows 11 Classic Context Menu" },
+      desc: { tr: "Masaüstü ve klasörlerde eski tam sağ tık menüsünü doğrudan açar.", en: "Restores the full classic Windows right-click context menu directly." },
+      detail: "HKCU\\Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32 → \"\""
+    },
+    {
+      id: "bing_search",
+      title: { tr: "Başlat Menüsü Web/Bing Aramasını Kapat", en: "Disable Start Menu Web/Bing Search" },
+      desc: { tr: "Başlat menüsündeki aramayı yalnızca bilgisayarınızdaki yerel uygulama ve dosyalara odaklar.", en: "Keeps Start Menu search focused strictly on your local apps and files." },
+      detail: "HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer → DisableSearchBoxSuggestions = 1"
+    }
+  ];
+
+  const TASKS = [
+    {
+      id: "compat_appraiser",
+      title: "Microsoft Compatibility Appraiser",
+      desc: { tr: "Yüksek disk ve işlemci sıçramasına yol açan uyumluluk telemetri taramasını kapatır.", en: "Disables the compatibility telemetry scanner that causes disk and CPU spikes." },
+      detail: "schtasks /Change /DISABLE → \\Microsoft\\Windows\\Application Experience\\Microsoft Compatibility Appraiser"
+    },
+    {
+      id: "program_data_updater",
+      title: "ProgramDataUpdater",
+      desc: { tr: "Uygulama deneyimi telemetri veri güncelleme görevini devre dışı bırakır.", en: "Disables the Application Experience telemetry data update task." },
+      detail: "schtasks /Change /DISABLE → \\Microsoft\\Windows\\Application Experience\\ProgramDataUpdater"
+    },
+    {
+      id: "ceip_consolidator",
+      title: "CEIP Consolidator",
+      desc: { tr: "Müşteri Deneyimi Geliştirme Programı veri birleştirme görevini kapatır.", en: "Disables the Customer Experience Improvement Program data consolidator." },
+      detail: "schtasks /Change /DISABLE → \\Microsoft\\Windows\\Customer Experience Improvement Program\\Consolidator"
+    },
+    {
+      id: "ceip_usb",
+      title: "CEIP UsbCeip",
+      desc: { tr: "USB cihaz kullanım telemetrisi toplayan zamanlanmış görevi devre dışı bırakır.", en: "Disables the scheduled task that collects USB device usage telemetry." },
+      detail: "schtasks /Change /DISABLE → \\Microsoft\\Windows\\Customer Experience Improvement Program\\UsbCeip"
+    },
+    {
+      id: "scheduled_defrag",
+      title: "ScheduledDefrag",
+      desc: { tr: "Otomatik arka plan disk birleştirme ve bakım zamanlayıcısını devre dışı bırakır.", en: "Disables the automatic background disk defragmentation and maintenance task." },
+      detail: "schtasks /Change /DISABLE → \\Microsoft\\Windows\\Defrag\\ScheduledDefrag"
+    }
+  ];
+
+  const TAB_ORDER = ["all", "policy", "services", "power", "drivers"];
+
+  let lang = "tr";
+  try {
+    const saved = localStorage.getItem("logi_lang");
+    if (saved === "en" || saved === "tr") lang = saved;
+  } catch (_) {}
+
+  let state = null;
+  let activeTab = "all";
+  let modalHandler = null;
+
+  const t = key => (I18N[lang] && I18N[lang][key] !== undefined ? I18N[lang][key] : key);
+  const loc = obj => (typeof obj === "string" ? obj : (obj[lang] || obj.tr));
+
+  /* Toast Bildirimleri */
+  function toast(message, kind = "ok") {
+    const wrap = $("#toast-wrap");
+    const el = document.createElement("div");
+    el.className = "toast " + kind;
+    const lbl = kind === "err" ? t("toastErr") : (kind === "warn" ? t("toastWarn") : t("toastOk"));
+    el.innerHTML = `<span class="toast-lbl">${lbl}</span><span></span>`;
+    el.lastElementChild.textContent = message;
+    wrap.appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = "0";
+      el.style.transform = "translateY(6px)";
+      el.style.transition = "opacity .2s, transform .2s";
+      setTimeout(() => el.remove(), 220);
+    }, 3600);
+  }
+
+  /* Özel Onay Modalı */
+  function openModal({ title, desc, code, confirmText, danger, onConfirm }) {
+    $("#modal-title").textContent = title;
+    $("#modal-desc").textContent = desc;
+    const cEl = $("#modal-code");
+    if (code) {
+      cEl.style.display = "block";
+      cEl.textContent = code;
+    } else {
+      cEl.style.display = "none";
+    }
+    const okBtn = $("#modal-confirm");
+    okBtn.textContent = confirmText || t("modalConfirm");
+    okBtn.className = danger ? "tool-btn danger" : "tool-btn primary";
+    modalHandler = onConfirm;
+    $("#modal-bg").classList.add("open");
+  }
+
+  function closeModal() {
+    $("#modal-bg").classList.remove("open");
+    modalHandler = null;
+  }
+
+  $("#modal-cancel").addEventListener("click", closeModal);
+  $("#modal-bg").addEventListener("click", e => { if (e.target === $("#modal-bg")) closeModal(); });
+  $("#modal-confirm").addEventListener("click", async () => {
+    const fn = modalHandler;
+    closeModal();
+    if (fn) await fn();
+  });
+
+  /* pywebview API Köprüsü (+ Tarayıcı Önizleme Geri Dönüşü) */
+  function getApi() {
+    if (window.pywebview && window.pywebview.api) return window.pywebview.api;
+    if (window.__PREVIEW_BRIDGE__) return window.__PREVIEW_BRIDGE__;
+    return null;
+  }
+
+  async function callApi(method, ...args) {
+    const api = getApi();
+    if (!api || typeof api[method] !== "function") {
+      toast(t("noBridge"), "warn");
+      return { ok: false };
+    }
+    try {
+      return await api[method](...args);
+    } catch (err) {
+      toast(t("apiErr") + (err && err.message ? err.message : String(err)), "err");
+      return { ok: false, message: String(err) };
+    }
+  }
+
+  /* Liste Elemanlarını Oluştur */
+  function buildRows() {
+    const tipHtml = detail => `
+      <div class="opt-tip" role="tooltip">
+        <span class="opt-tip-k">${t("tipLabel")}</span>
+        <span class="opt-tip-v">${loc(detail)}</span>
+      </div>`;
+
+    $("#list-policy").innerHTML = POLICIES.map(p => {
+      const title = loc(p.title);
+      return `
+      <div class="opt-row">
+        <div class="opt-info">
+          <div class="opt-top">
+            <b>${title}</b>
+            <span class="opt-meta-txt" id="st-pol-${p.id}">${t("stDefault")}</span>
+          </div>
+          <small>${loc(p.desc)}</small>
+        </div>
+        <div class="opt-right">
+          <button type="button" class="switch" id="sw-pol-${p.id}" data-kind="policy" data-id="${p.id}" aria-label="${title}"></button>
+        </div>
+        ${tipHtml(p.detail)}
+      </div>
+    `;
+    }).join("");
+
+    $("#list-services").innerHTML = SERVICES.map(s => `
+      <div class="opt-row">
+        <div class="opt-info">
+          <div class="opt-top">
+            <b>${s.title}</b>
+            <span class="opt-meta-txt ${s.caution ? "warn" : ""}">${loc(s.tag)}</span>
+            <span class="opt-meta-txt" id="st-svc-${s.id}">—</span>
+          </div>
+          <small>${loc(s.desc)}</small>
+        </div>
+        <div class="opt-right">
+          <button type="button" class="switch" id="sw-svc-${s.id}" data-kind="service" data-id="${s.id}" aria-label="${s.title}"></button>
+        </div>
+        ${tipHtml(s.detail)}
+      </div>
+    `).join("");
+
+    $("#list-tweaks").innerHTML = TWEAKS.map(tw => {
+      const title = loc(tw.title);
+      return `
+      <div class="opt-row">
+        <div class="opt-info">
+          <div class="opt-top">
+            <b>${title}</b>
+            <span class="opt-meta-txt" id="st-twk-${tw.id}">${t("stDefault")}</span>
+          </div>
+          <small>${loc(tw.desc)}</small>
+        </div>
+        <div class="opt-right">
+          <button type="button" class="switch" id="sw-twk-${tw.id}" data-kind="tweak" data-id="${tw.id}" aria-label="${title}"></button>
+        </div>
+        ${tipHtml(tw.detail)}
+      </div>
+    `;
+    }).join("");
+
+    $("#list-tasks").innerHTML = TASKS.map(tk => `
+      <div class="opt-row">
+        <div class="opt-info">
+          <div class="opt-top">
+            <b>${tk.title}</b>
+            <span class="opt-meta-txt" id="st-tsk-${tk.id}">—</span>
+          </div>
+          <small>${loc(tk.desc)}</small>
+        </div>
+        <div class="opt-right">
+          <button type="button" class="switch" id="sw-tsk-${tk.id}" data-kind="task" data-id="${tk.id}" aria-label="${tk.title}"></button>
+        </div>
+        ${tipHtml(tk.detail)}
+      </div>
+    `).join("");
+  }
+
+  /* Dil Değiştirme (TR / EN) */
+  function applyLanguage(nextLang, notify = false) {
+    lang = nextLang === "en" ? "en" : "tr";
+    try { localStorage.setItem("logi_lang", lang); } catch (_) {}
+    document.documentElement.lang = lang;
+    document.title = t("docTitle");
+
+    $$(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === lang));
+    $$("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+    $$("[data-i18n-html]").forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
+    $$("[data-i18n-title]").forEach(el => { el.title = t(el.dataset.i18nTitle); });
+
+    buildRows();
+    syncCleanButtonLabel();
+    if (state) renderState(state);
+    if (notify) toast(t("toastLangSwitched"), "ok");
+  }
+
+  $$(".lang-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (btn.dataset.lang !== lang) applyLanguage(btn.dataset.lang, true);
+    });
+  });
+
+  /* Arayüzü Canlı Durumla Eşitle */
+  function renderState(s) {
+    if (!s) return;
+    state = s;
+
+    const hw = s.hardware || {};
+    $("#hw-cpu").textContent = hw.cpu || t("cpuUnknown");
+    $("#hw-gpu").textContent = hw.gpu || t("gpuUnknown");
+    $("#hw-ram").textContent = hw.ram_gb ? `${hw.ram_gb} GB RAM` : "RAM —";
+    $("#hw-os").textContent = hw.os || "Windows";
+
+    const sm = s.safe_mode || {};
+    const bootLabel = sm.boot_mode === 1 ? t("bootSafeMin") : (sm.boot_mode === 2 ? t("bootSafeNet") : t("bootNormal"));
+    const tbBoot = $("#tb-boot");
+    if (!s.is_admin) {
+      tbBoot.className = "tb-boot noadmin";
+      tbBoot.textContent = t("noAdminBoot");
+    } else if (sm.in_safe_mode) {
+      tbBoot.className = "tb-boot safe";
+      tbBoot.textContent = `${bootLabel} · ${t("adminLbl")}`;
+    } else {
+      tbBoot.className = "tb-boot";
+      tbBoot.textContent = `${bootLabel} · ${t("adminLbl")}`;
+    }
+
+    const safeSub = $("#safe-sub");
+    if (sm.in_safe_mode) {
+      safeSub.className = "deck-sub warn";
+      safeSub.textContent = t("safeActiveSub");
+    } else if (sm.safeboot_flag) {
+      safeSub.className = "deck-sub warn";
+      safeSub.textContent = t("safeFlagSub");
+    } else {
+      safeSub.className = "deck-sub ok";
+      safeSub.textContent = t("safeNormalSub");
+    }
+
+    $("#ddu-status-lbl").textContent = s.ddu_available ? t("dduReady") : t("dduMissing");
+    $("#ddu-status-lbl").style.color = s.ddu_available ? "var(--green-txt)" : "var(--amber)";
+    $("#ddu-path-sub").textContent = s.ddu_available ? t("dduPathOk") : t("dduPathMissing");
+
+    const lc = s.last_cleanup;
+    const cleanLbl = $("#clean-status-lbl");
+    if (lc && lc.formatted_size) {
+      cleanLbl.className = "clean-status done";
+      cleanLbl.textContent = t("cleanLast")(lc.formatted_size, lc.cleaned_at);
+    } else {
+      cleanLbl.className = "clean-status";
+      cleanLbl.textContent = t("cleanNever");
+    }
+
+    let polOpt = 0;
+    POLICIES.forEach(p => {
+      const st = (s.policies && s.policies[p.id]) || {};
+      const on = !!st.optimized;
+      if (on) polOpt++;
+      const sw = $("#sw-pol-" + p.id);
+      const lb = $("#st-pol-" + p.id);
+      sw.classList.toggle("on", on);
+      lb.className = "opt-meta-txt " + (on ? "ok" : "");
+      lb.textContent = on ? t("stOptimized") : t("stDefault");
+    });
+    $("#cnt-policy").textContent = `${polOpt} / ${POLICIES.length}`;
+
+    let svcOpt = 0;
+    SERVICES.forEach(sv => {
+      const st = (s.services && s.services[sv.id]) || {};
+      const exists = st.exists !== false;
+      const on = exists && !!st.optimized;
+      if (on) svcOpt++;
+      const sw = $("#sw-svc-" + sv.id);
+      const lb = $("#st-svc-" + sv.id);
+      sw.disabled = !exists;
+      sw.classList.toggle("on", on);
+      if (!exists) {
+        lb.className = "opt-meta-txt";
+        lb.textContent = t("stMissing");
+      } else {
+        lb.className = "opt-meta-txt " + (on ? "ok" : "");
+        lb.textContent = on ? t("stSvcDisabled") : (st.running ? t("stSvcRunning") : t("stDefault"));
+      }
+    });
+    $("#cnt-services").textContent = `${svcOpt} / ${SERVICES.length}`;
+
+    let twkOpt = 0;
+    TWEAKS.forEach(tw => {
+      const st = (s.tweaks && s.tweaks[tw.id]) || {};
+      const on = !!st.optimized;
+      if (on) twkOpt++;
+      const sw = $("#sw-twk-" + tw.id);
+      const lb = $("#st-twk-" + tw.id);
+      sw.classList.toggle("on", on);
+      lb.className = "opt-meta-txt " + (on ? "ok" : "");
+      lb.textContent = on ? t("stOptimized") : t("stDefault");
+    });
+    $("#cnt-tweaks").textContent = `${twkOpt} / ${TWEAKS.length}`;
+
+    const pwr = s.power_plan || {};
+    const ultOn = !!pwr.ultimate_active;
+    $("#sw-ultimate").classList.toggle("on", ultOn);
+    $("#power-badge").className = "power-state " + (ultOn ? "" : "default");
+    $("#power-badge").textContent = ultOn ? t("pwrUltimate") : t("pwrStandard");
+    $("#power-name").textContent = pwr.active_name || t("pwrUnknown");
+    $("#power-guid").textContent = pwr.active_guid ? ("GUID · " + pwr.active_guid) : "GUID · —";
+
+    let tskOpt = 0;
+    TASKS.forEach(tk => {
+      const st = (s.tasks && s.tasks[tk.id]) || {};
+      const exists = st.exists !== false;
+      const on = exists && !!st.optimized;
+      if (on) tskOpt++;
+      const sw = $("#sw-tsk-" + tk.id);
+      const lb = $("#st-tsk-" + tk.id);
+      sw.disabled = !exists;
+      sw.classList.toggle("on", on);
+      if (!exists) {
+        lb.className = "opt-meta-txt";
+        lb.textContent = t("stMissing");
+      } else {
+        lb.className = "opt-meta-txt " + (on ? "ok" : "");
+        lb.textContent = on ? t("stTaskDisabled") : t("stTaskActive");
+      }
+    });
+    const powerGroupOpt = (ultOn ? 1 : 0) + tskOpt;
+    $("#cnt-power").textContent = `${powerGroupOpt} / ${TASKS.length + 1}`;
+
+    const totalAll = POLICIES.length + SERVICES.length + TWEAKS.length + TASKS.length + 1;
+    const totalOpt = polOpt + svcOpt + twkOpt + powerGroupOpt;
+    $("#total-opt").textContent = String(totalOpt);
+    $("#total-all").textContent = String(totalAll);
+  }
+
+  /* Sekme Filtreleme */
+  function setTab(tab) {
+    activeTab = tab;
+    const idx = Math.max(0, TAB_ORDER.indexOf(tab));
+    $("#tab-ind").style.setProperty("--idx", String(idx));
+    $$("#tab-seg button").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+
+    const grid = $("#main-grid");
+    grid.classList.toggle("single", tab !== "all");
+    $$(".deck").forEach(d => {
+      const show = tab === "all" || d.dataset.group === tab;
+      d.classList.toggle("hidden", !show);
+    });
+  }
+
+  $$("#tab-seg button").forEach(btn => {
+    btn.addEventListener("click", () => setTab(btn.dataset.tab));
+  });
+
+  /* Switch Etkileşimleri (Delegasyon) */
+  document.addEventListener("click", async e => {
+    const sw = e.target.closest(".switch[data-kind]");
+    if (!sw || sw.disabled) return;
+    const kind = sw.dataset.kind;
+    const id = sw.dataset.id;
+    const nextVal = !sw.classList.contains("on");
+
+    sw.classList.add("busy");
+    let res;
+    if (kind === "policy") res = await callApi("toggle_policy", id, nextVal);
+    else if (kind === "service") res = await callApi("toggle_service", id, nextVal);
+    else if (kind === "tweak") res = await callApi("toggle_tweak", id, nextVal);
+    else if (kind === "task") res = await callApi("toggle_task", id, nextVal);
+    sw.classList.remove("busy");
+
+    if (res && res.ok) {
+      if (state) {
+        if (kind === "policy" && state.policies[id]) state.policies[id].optimized = nextVal;
+        if (kind === "service") state.services[id] = res.service_state || { ...state.services[id], optimized: nextVal };
+        if (kind === "tweak" && state.tweaks[id]) state.tweaks[id].optimized = nextVal;
+        if (kind === "task" && res.tasks) state.tasks = res.tasks;
+        else if (kind === "task" && state.tasks[id]) state.tasks[id].optimized = nextVal;
+        renderState(state);
+      }
+      if (lang === "en") {
+        const list = kind === "policy" ? POLICIES : kind === "service" ? SERVICES : kind === "tweak" ? TWEAKS : TASKS;
+        const item = list.find(x => x.id === id);
+        const name = item ? loc(item.title) : id;
+        const msg = kind === "policy" ? t("toastTogglePolicy")(name, nextVal)
+          : kind === "service" ? t("toastToggleService")(name, nextVal)
+          : kind === "tweak" ? t("toastToggleTweak")(name, nextVal)
+          : t("toastToggleTask")(name, nextVal);
+        toast(msg, "ok");
+      } else {
+        toast(res.message || t("toastSettingUpdated"), "ok");
+      }
+    } else if (res && res.message) {
+      toast(res.message, "err");
+    }
+  });
+
+  /* Ultimate Performance Switch */
+  $("#sw-ultimate").addEventListener("click", async () => {
+    const sw = $("#sw-ultimate");
+    const nextVal = !sw.classList.contains("on");
+    sw.classList.add("busy");
+    const res = await callApi("toggle_ultimate_power", nextVal);
+    sw.classList.remove("busy");
+    if (res && res.ok) {
+      if (state && res.power_plan) state.power_plan = res.power_plan;
+      renderState(state);
+      toast(lang === "en" ? t("toastTogglePower")(nextVal) : (res.message || t("toastTogglePower")(nextVal)), "ok");
+    } else if (res && res.message) {
+      toast(res.message, "err");
+    }
+  });
+
+  /* Başlık Çubuğu ve Pencere Kontrolleri */
+  $("#btn-creator-x").addEventListener("click", async e => {
+    if (window.pywebview && window.pywebview.api) {
+      e.preventDefault();
+      const res = await callApi("open_creator_url");
+      if (res && res.ok) toast(lang === "en" ? t("toastCreatorOpen") : (res.message || t("toastCreatorOpen")), "ok");
+      else if (res && res.message) toast(res.message, "err");
+    } else if (window.__PREVIEW_BRIDGE__ && typeof window.__PREVIEW_BRIDGE__.open_creator_url === "function") {
+      const res = await callApi("open_creator_url");
+      if (res && res.ok) toast(lang === "en" ? t("toastCreatorOpen") : (res.message || t("toastCreatorOpen")), "ok");
+    }
+  });
+
+  $("#btn-min").addEventListener("click", () => callApi("minimize_window"));
+  const shellEl = $("#app-shell");
+  const btnMax = $("#btn-max");
+  async function handleToggleMax() {
+    const res = await callApi("toggle_maximize");
+    if (res && res.ok) {
+      const isMax = !!res.maximized;
+      shellEl.classList.toggle("is-maximized", isMax);
+      btnMax.title = isMax ? t("tbRestore") : t("tbMax");
+    }
+  }
+  btnMax.addEventListener("click", handleToggleMax);
+  $("#titlebar").addEventListener("dblclick", e => {
+    if (e.target.closest(".tb-right")) return;
+    handleToggleMax();
+  });
+  $$(".rz").forEach(el => {
+    el.addEventListener("mousedown", e => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      shellEl.classList.remove("is-maximized");
+      callApi("start_resize", el.dataset.edge);
+    });
+  });
+  $("#btn-tray").addEventListener("click", async () => {
+    const res = await callApi("hide_to_tray");
+    if (res && res.ok) toast(lang === "en" ? t("toastHiddenTray") : (res.message || t("toastHiddenTray")), "ok");
+  });
+  $("#btn-close").addEventListener("click", async () => {
+    const res = await callApi("hide_to_tray");
+    if (res && res.ok) toast(lang === "en" ? t("toastHiddenTray") : (res.message || t("toastHiddenTray")), "ok");
+  });
+  $("#btn-refresh").addEventListener("click", async () => {
+    const res = await callApi("get_initial_state");
+    if (res && res.ok) {
+      renderState(res);
+      toast(t("toastRefreshed"), "ok");
+    }
+  });
+
+  /* Hızlı Araçlar */
+  $("#btn-shortcut").addEventListener("click", async () => {
+    const res = await callApi("create_desktop_shortcut");
+    if (res && res.ok) toast(lang === "en" ? t("toastShortcutOk") : (res.message || t("toastShortcutOk")), "ok");
+    else if (res && res.message) toast(res.message, "err");
+  });
+  $("#btn-gpupdate").addEventListener("click", async () => {
+    const res = await callApi("run_gpupdate");
+    if (res && res.ok) toast(lang === "en" ? t("toastGpupdateOk") : (res.message || t("toastGpupdateOk")), "ok");
+    else if (res && res.message) toast(res.message, "err");
+  });
+  $("#btn-explorer").addEventListener("click", async () => {
+    const res = await callApi("restart_explorer");
+    if (res && res.ok) toast(lang === "en" ? t("toastExplorerOk") : (res.message || t("toastExplorerOk")), "ok");
+    else if (res && res.message) toast(res.message, "err");
+  });
+  $("#btn-export").addEventListener("click", async () => {
+    const res = await callApi("export_profile");
+    if (res && res.cancelled) return;
+    if (res && res.ok) toast(lang === "en" ? t("toastExportOk") : (res.message || t("toastExportOk")), "ok");
+    else if (res && res.message) toast(res.message, "err");
+  });
+  $("#btn-import").addEventListener("click", async () => {
+    const res = await callApi("import_profile");
+    if (res && res.cancelled) return;
+    if (res && res.ok && res.state) renderState(res.state);
+    if (res && res.ok) toast(lang === "en" ? t("toastImportOk") : (res.message || t("toastImportOk")), "ok");
+    else if (res && res.message) toast(res.message, "err");
+  });
+
+  /* Toplu Önerilenler / Varsayılana Döndür */
+  $("#btn-recommended").addEventListener("click", async () => {
+    toast(t("toastApplyingRec"), "warn");
+    const res = await callApi("apply_recommended");
+    if (res && res.ok && res.state) renderState(res.state);
+    if (res && res.ok) toast(lang === "en" ? t("toastRecDone") : (res.message || t("toastRecDone")), "ok");
+    else if (res && res.message) toast(res.message, "err");
+  });
+
+  $("#btn-reset-all").addEventListener("click", () => {
+    openModal({
+      title: t("modalResetTitle"),
+      desc: t("modalResetDesc"),
+      confirmText: t("modalResetBtn"),
+      danger: true,
+      onConfirm: async () => {
+        const res = await callApi("reset_all_defaults");
+        if (res && res.ok && res.state) renderState(res.state);
+        if (res && res.ok) toast(lang === "en" ? t("toastResetDone") : (res.message || t("toastResetDone")), "ok");
+        else if (res && res.message) toast(res.message, "err");
+      }
+    });
+  });
+
+  /* Modül 5: DDU, Safe Mode ve Sürücü Linkleri */
+  $("#btn-ddu").addEventListener("click", async () => {
+    const res = await callApi("launch_ddu");
+    if (res && res.missing) {
+      toast(lang === "en" ? t("dduPathMissing") : res.message, "warn");
+    } else if (res && res.ok) {
+      toast(lang === "en" ? t("toastDduStarted") : (res.message || t("toastDduStarted")), "ok");
+    } else if (res && res.message) {
+      toast(res.message, "err");
+    }
+  });
+
+  $("#btn-safe-enter").addEventListener("click", () => {
+    openModal({
+      title: t("modalSafeTitle"),
+      desc: t("modalSafeDesc"),
+      code: "bcdedit /set {current} safeboot minimal && shutdown /r /t 3",
+      confirmText: t("modalSafeBtn"),
+      danger: true,
+      onConfirm: async () => {
+        const res = await callApi("enter_safe_mode", true);
+        if (res && res.safe_mode && state) {
+          state.safe_mode = res.safe_mode;
+          renderState(state);
+        }
+        if (res && res.ok) toast(lang === "en" ? t("toastSafeEnter") : (res.message || t("toastSafeEnter")), "warn");
+        else if (res && res.message) toast(res.message, "err");
+      }
+    });
+  });
+
+  $("#btn-safe-exit").addEventListener("click", async () => {
+    const res = await callApi("exit_safe_mode", false);
+    if (res && res.safe_mode && state) {
+      state.safe_mode = res.safe_mode;
+      renderState(state);
+    }
+    if (res && res.ok) toast(lang === "en" ? t("toastSafeExit") : (res.message || t("toastSafeExit")), "ok");
+    else if (res && res.message) toast(res.message, "err");
+  });
+
+  const chkShader = $("#chk-shader-cache");
+  function syncCleanButtonLabel() {
+    const inc = !!chkShader.checked;
+    $("#clean-btn-title").textContent = inc ? t("cleanBtnWithShader") : t("cleanBtnNoShader");
+    $("#clean-btn-sub").textContent = inc ? t("cleanSubWithShader") : t("cleanSubNoShader");
+  }
+  chkShader.addEventListener("change", syncCleanButtonLabel);
+
+  $("#btn-clean-cache").addEventListener("click", async () => {
+    const btn = $("#btn-clean-cache");
+    const ttl = $("#clean-btn-title");
+    const includeShader = !!chkShader.checked;
+    btn.classList.add("busy");
+    ttl.textContent = includeShader ? t("cleanBusyWithShader") : t("cleanBusyNoShader");
+    const res = await callApi("clean_temp_cache", includeShader);
+    btn.classList.remove("busy");
+    syncCleanButtonLabel();
+    if (res && res.ok) {
+      if (state && res.last_cleanup) {
+        state.last_cleanup = res.last_cleanup;
+        renderState(state);
+      }
+      const sz = res.formatted_size || (res.last_cleanup && res.last_cleanup.formatted_size) || "0 MB";
+      toast(lang === "en" ? t("toastCleanDone")(sz, includeShader) : (res.message || t("toastCleanDone")(sz, includeShader)), "ok");
+    } else if (res && res.message) {
+      toast(res.message, "err");
+    }
+  });
+
+  $$(".driver-btn").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const res = await callApi("open_driver_url", btn.dataset.driver);
+      if (res && res.ok) toast(lang === "en" ? t("toastDriverOpen") : (res.message || t("toastDriverOpen")), "ok");
+      else if (res && res.message) toast(res.message, "err");
+    });
+  });
+
+  /* İlk Yükleme */
+  async function boot() {
+    applyLanguage(lang, false);
+    const res = await callApi("get_initial_state");
+    if (res && res.ok) renderState(res);
+  }
+
+  if (getApi()) {
+    boot();
+  } else {
+    window.addEventListener("pywebviewready", boot, { once: true });
+    window.addEventListener("previewbridgeready", boot, { once: true });
+    setTimeout(() => { if (!state && getApi()) boot(); }, 350);
+  }
+})();
+</script>
+</body>
+</html>
