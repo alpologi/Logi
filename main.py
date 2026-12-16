@@ -32,6 +32,39 @@ if IS_WINDOWS:
 else:
     winreg = None  # type: ignore
 
+
+def _unblock_bundled_assemblies() -> None:
+    """İnternetten indirilen ZIP açıldığında Windows'un DLL'lere eklediği Zone.Identifier
+    (Mark of the Web) engelini .NET/pythonnet yüklenmeden önce otomatik temizler."""
+    if not IS_WINDOWS or not getattr(sys, "frozen", False):
+        return
+    try:
+        delete_file = ctypes.windll.kernel32.DeleteFileW
+        delete_file.argtypes = [ctypes.c_wchar_p]
+        delete_file.restype = ctypes.c_int
+        roots = set()
+        if hasattr(sys, "_MEIPASS"):
+            roots.add(Path(getattr(sys, "_MEIPASS")))
+        exe_dir = Path(sys.executable).resolve().parent
+        roots.add(exe_dir)
+        internal_dir = exe_dir / "_internal"
+        if internal_dir.is_dir():
+            roots.add(internal_dir)
+        for root in roots:
+            if not root.is_dir():
+                continue
+            for pattern in ("*.dll", "*.pyd", "*.exe"):
+                for file_path in root.rglob(pattern):
+                    try:
+                        delete_file(f"{file_path}:Zone.Identifier")
+                    except Exception:
+                        pass
+    except Exception:
+        pass
+
+
+_unblock_bundled_assemblies()
+
 try:
     import webview
 except ImportError as exc:
@@ -49,7 +82,7 @@ except ImportError:
 
 
 APP_NAME = "Logi"
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.1.0"
 CREATOR_X_URL = "https://x.com/ceddstark"
 CREATE_NO_WINDOW = 0x08000000 if IS_WINDOWS else 0
 ULTIMATE_POWER_GUID = "e9a42b02-d5df-448d-aa00-03f14749eb61"
@@ -294,6 +327,51 @@ POLICY_SPECS: Dict[str, Dict[str, Any]] = {
             (HKLM, r"SOFTWARE\Policies\Microsoft\Windows\Windows Error Reporting", "Disabled", 1, REG_DWORD),
         ],
     },
+    "activity_history": {
+        "title": "Etkinlik Geçmişi ve Zaman Çizelgesi İzlemeyi Kapat",
+        "desc": "Windows etkinlik akışı ve kullanım geçmişinin Microsoft hesabıyla eşitlenmesini kapatır.",
+        "path": r"HKLM\SOFTWARE\Policies\Microsoft\Windows\System",
+        "values": [
+            (HKLM, r"SOFTWARE\Policies\Microsoft\Windows\System", "EnableActivityFeed", 0, REG_DWORD),
+            (HKLM, r"SOFTWARE\Policies\Microsoft\Windows\System", "PublishUserActivities", 0, REG_DWORD),
+            (HKLM, r"SOFTWARE\Policies\Microsoft\Windows\System", "UploadUserActivities", 0, REG_DWORD),
+        ],
+    },
+    "consumer_content": {
+        "title": "Önerilen Uygulama ve Otomatik Reklam Kurulumunu Engelle",
+        "desc": "Windows'un arka planda sponsorlu veya tanıtım amaçlı uygulama kurmasını engeller.",
+        "path": r"HKLM\SOFTWARE\Policies\Microsoft\Windows\CloudContent",
+        "values": [
+            (HKLM, r"SOFTWARE\Policies\Microsoft\Windows\CloudContent", "DisableWindowsConsumerFeatures", 1, REG_DWORD),
+            (HKLM, r"SOFTWARE\Policies\Microsoft\Windows\CloudContent", "DisableSoftLanding", 1, REG_DWORD),
+        ],
+    },
+    "delivery_opt": {
+        "title": "P2P Güncelleme Paylaşımını (Delivery Optimization) Kapat",
+        "desc": "Windows güncellemelerinin bilgisayarınızdan diğer cihazlara yüklenmesini durdurur.",
+        "path": r"HKLM\SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization",
+        "values": [
+            (HKLM, r"SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization", "DODownloadMode", 0, REG_DWORD),
+        ],
+    },
+    "widgets_disable": {
+        "title": "Görev Çubuğu Haberler ve Widget Panelini Kapat",
+        "desc": "Görev çubuğundaki Widget ve canlı haber akışını arka plan yüküyle birlikte kapatır.",
+        "path": r"HKLM\SOFTWARE\Policies\Microsoft\Dsh",
+        "values": [
+            (HKLM, r"SOFTWARE\Policies\Microsoft\Dsh", "AllowNewsAndInterests", 0, REG_DWORD),
+        ],
+    },
+    "location_tracking": {
+        "title": "Sistem Geneli Konum Servisini Kapat",
+        "desc": "Windows ve uygulamaların konum verilerine erişimini sistem düzeyinde devre dışı bırakır.",
+        "path": r"HKLM\SOFTWARE\Policies\Microsoft\Windows\LocationAndSensors",
+        "advanced": True,
+        "values": [
+            (HKLM, r"SOFTWARE\Policies\Microsoft\Windows\LocationAndSensors", "DisableLocation", 1, REG_DWORD),
+            (HKLM, r"SOFTWARE\Policies\Microsoft\Windows\LocationAndSensors", "DisableWindowsLocationProvider", 1, REG_DWORD),
+        ],
+    },
 }
 
 # Modül 2: Minimal Servis Optimizasyonu (Xbox ve Bluetooth servislerine DOKUNULMAZ)
@@ -363,7 +441,7 @@ SERVICE_SPECS: Dict[str, Dict[str, Any]] = {
     },
 }
 
-# Modül 3: WinUtil Tarzı Performans ve Gecikme Tweaks
+# Modül 3: Performans, Gecikme ve İleri Düzey Sistem Tweaks
 TWEAK_IDS = [
     "gamedvr",
     "mouse_accel",
@@ -373,7 +451,20 @@ TWEAK_IDS = [
     "menu_delay",
     "win11_context",
     "bing_search",
+    "taskbar_end_task",
+    "folder_discovery",
+    "store_suggestions",
+    "device_companion",
+    "wpbt_disable",
+    "bitlocker_disable",
 ]
+
+# İleri düzey ayarlar "Önerilenleri Uygula" butonuna dahil edilmez
+ADVANCED_TWEAK_IDS = {
+    "device_companion",
+    "wpbt_disable",
+    "bitlocker_disable",
+}
 
 # Modül 4: Zamanlanmış Görevler
 TASK_SPECS: Dict[str, Dict[str, str]] = {
@@ -651,6 +742,26 @@ def read_tweak_state(tweak_id: str) -> Dict[str, Any]:
         elif tweak_id == "bing_search":
             ok, v = reg_read(HKCU, r"SOFTWARE\Policies\Microsoft\Windows\Explorer", "DisableSearchBoxSuggestions")
             opt = ok and v == 1
+        elif tweak_id == "taskbar_end_task":
+            ok, v = reg_read(HKCU, r"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarDeveloperSettings", "TaskbarEndTask")
+            opt = ok and v == 1
+        elif tweak_id == "folder_discovery":
+            ok, v = reg_read(HKCU, r"Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\Bags\AllFolders\Shell", "FolderType")
+            opt = ok and str(v) == "NotSpecified"
+        elif tweak_id == "store_suggestions":
+            cdm = r"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager"
+            ok1, v1 = reg_read(HKCU, cdm, "SystemPaneSuggestionsEnabled")
+            ok2, v2 = reg_read(HKCU, cdm, "SubscribedContent-338389Enabled")
+            opt = (ok1 and v1 == 0) and (ok2 and v2 == 0)
+        elif tweak_id == "device_companion":
+            ok, v = reg_read(HKLM, r"SOFTWARE\Microsoft\Windows\CurrentVersion\Device Metadata", "PreventDeviceMetadataFromNetwork")
+            opt = ok and v == 1
+        elif tweak_id == "wpbt_disable":
+            ok, v = reg_read(HKLM, r"SYSTEM\CurrentControlSet\Control\Session Manager", "DisableWpbtExecution")
+            opt = ok and v == 1
+        elif tweak_id == "bitlocker_disable":
+            ok, v = reg_read(HKLM, r"SYSTEM\CurrentControlSet\Control\BitLocker", "PreventDeviceEncryption")
+            opt = ok and v == 1
         else:
             return {"id": tweak_id, "optimized": False, "error": "Bilinmeyen ayar"}
         return {"id": tweak_id, "optimized": bool(opt), "error": None}
@@ -734,6 +845,60 @@ def apply_tweak(tweak_id: str, enable: bool) -> Dict[str, Any]:
                 reg_delete_value(HKCU, path, "DisableSearchBoxSuggestions")
             run_gpupdate_async()
             return {"ok": True, "optimized": enable, "message": "Başlat Menüsü Web/Bing araması " + ("kapatıldı." if enable else "varsayılana döndürüldü.")}
+
+        elif tweak_id == "taskbar_end_task":
+            path = r"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarDeveloperSettings"
+            if enable:
+                reg_write(HKCU, path, "TaskbarEndTask", 1, REG_DWORD)
+            else:
+                reg_write(HKCU, path, "TaskbarEndTask", 0, REG_DWORD)
+            return {"ok": True, "optimized": enable, "message": "Görev çubuğu sağ tıkla hızlı görev sonlandırma " + ("etkinleştirildi." if enable else "kapatıldı.")}
+
+        elif tweak_id == "folder_discovery":
+            path = r"Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\Bags\AllFolders\Shell"
+            if enable:
+                reg_write(HKCU, path, "FolderType", "NotSpecified", REG_SZ)
+            else:
+                reg_delete_value(HKCU, path, "FolderType")
+            return {"ok": True, "optimized": enable, "message": "Otomatik klasör tipi taraması " + ("kapatıldı." if enable else "varsayılana döndürüldü.")}
+
+        elif tweak_id == "store_suggestions":
+            cdm = r"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager"
+            keys = (
+                "SystemPaneSuggestionsEnabled",
+                "SubscribedContent-338389Enabled",
+                "SubscribedContent-338393Enabled",
+                "SubscribedContent-353694Enabled",
+                "SubscribedContent-353696Enabled",
+            )
+            val = 0 if enable else 1
+            for k in keys:
+                reg_write(HKCU, cdm, k, val, REG_DWORD)
+            return {"ok": True, "optimized": enable, "message": "Başlat ve Ayarlar tanıtım önerileri " + ("kapatıldı." if enable else "varsayılana döndürüldü.")}
+
+        elif tweak_id == "device_companion":
+            path = r"SOFTWARE\Microsoft\Windows\CurrentVersion\Device Metadata"
+            if enable:
+                reg_write(HKLM, path, "PreventDeviceMetadataFromNetwork", 1, REG_DWORD)
+            else:
+                reg_delete_value(HKLM, path, "PreventDeviceMetadataFromNetwork")
+            return {"ok": True, "optimized": enable, "message": "Otomatik donanım eşlikçi uygulama indirmesi " + ("engellendi." if enable else "varsayılana döndürüldü.")}
+
+        elif tweak_id == "wpbt_disable":
+            path = r"SYSTEM\CurrentControlSet\Control\Session Manager"
+            if enable:
+                reg_write(HKLM, path, "DisableWpbtExecution", 1, REG_DWORD)
+            else:
+                reg_delete_value(HKLM, path, "DisableWpbtExecution")
+            return {"ok": True, "optimized": enable, "message": "Anakart WPBT otomatik yazılım enjeksiyonu " + ("engellendi (yeniden başlatmada geçerli)." if enable else "varsayılana döndürüldü.")}
+
+        elif tweak_id == "bitlocker_disable":
+            path = r"SYSTEM\CurrentControlSet\Control\BitLocker"
+            if enable:
+                reg_write(HKLM, path, "PreventDeviceEncryption", 1, REG_DWORD)
+            else:
+                reg_delete_value(HKLM, path, "PreventDeviceEncryption")
+            return {"ok": True, "optimized": enable, "message": "Otomatik BitLocker cihaz şifrelemesi " + ("engellendi." if enable else "varsayılana döndürüldü.")}
 
         return {"ok": False, "message": f"Bilinmeyen ayar: {tweak_id}"}
     except PermissionError:
@@ -991,22 +1156,52 @@ class _MONITORINFO(ctypes.Structure):
     ]
 
 
+def _settings_file() -> Path:
+    return get_exe_dir() / "logi_settings.json"
+
+
+def _load_app_settings() -> Dict[str, Any]:
+    defaults: Dict[str, Any] = {"background_mode": True}
+    try:
+        sf = _settings_file()
+        if sf.exists():
+            data = json.loads(sf.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                defaults.update(data)
+    except Exception:
+        pass
+    return defaults
+
+
+def _save_app_settings(data: Dict[str, Any]) -> None:
+    try:
+        _settings_file().write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+    except Exception:
+        pass
+
+
 class SystemOptimizerAPI:
     def __init__(self) -> None:
         self._window: Optional[webview.Window] = None
         self._tray_icon: Any = None
         self._hw_cache: Optional[Dict[str, Any]] = None
         self._last_cleanup: Optional[Dict[str, Any]] = None
+        self._last_restore_point: Optional[str] = None
         self._hwnd: int = 0
         self._is_maximized: bool = False
         self._normal_rect: Optional[Tuple[int, int, int, int]] = None
         self._resize_token: int = 0
+        self._settings: Dict[str, Any] = _load_app_settings()
+        self._background_mode: bool = bool(self._settings.get("background_mode", True))
 
     def attach_window(self, window: webview.Window) -> None:
         self._window = window
 
     def attach_tray(self, tray_icon: Any) -> None:
         self._tray_icon = tray_icon
+
+    def is_background_mode(self) -> bool:
+        return self._background_mode
 
     def _get_hwnd(self) -> int:
         """Çerçevesiz pywebview penceresinin gerçek Win32 HWND tutamacını döndürür."""
@@ -1167,8 +1362,42 @@ class SystemOptimizerAPI:
         threading.Thread(target=_drag_loop, daemon=True).start()
         return {"ok": True}
 
+    def set_background_mode(self, enabled: bool) -> Dict[str, Any]:
+        """Arka planda sistem tepsisinde çalışma modunu aktif veya deaktif eder."""
+        val = bool(enabled)
+        self._background_mode = val
+        self._settings["background_mode"] = val
+        _save_app_settings(self._settings)
+        try:
+            if val:
+                if HAS_TRAY and self._window is not None and self._tray_icon is None:
+                    start_system_tray(self._window, self)
+            else:
+                if self._tray_icon is not None:
+                    try:
+                        self._tray_icon.stop()
+                    except Exception:
+                        pass
+                    self._tray_icon = None
+        except Exception:
+            pass
+        msg = (
+            "Arka planda çalışma aktif: Kapat (X) tuşu Logi'yi sistem tepsisine gizler."
+            if val
+            else "Arka planda çalışma kapatıldı: Kapat (X) tuşu uygulamadan tamamen çıkar."
+        )
+        return {"ok": True, "background_mode": val, "message": msg}
+
+    def close_window_action(self) -> Dict[str, Any]:
+        """Arka plan modu aktifse tepsiye gizler, kapalıysa uygulamayı tamamen kapatır."""
+        if self._background_mode and HAS_TRAY:
+            return self.hide_to_tray()
+        return self.quit_app()
+
     def hide_to_tray(self) -> Dict[str, Any]:
         try:
+            if HAS_TRAY and self._window is not None and self._tray_icon is None:
+                start_system_tray(self._window, self)
             if self._window:
                 self._window.hide()
             return {"ok": True, "message": "Uygulama sistem tepsisine küçültüldü."}
@@ -1182,11 +1411,60 @@ class SystemOptimizerAPI:
                     self._tray_icon.stop()
                 except Exception:
                     pass
+                self._tray_icon = None
             if self._window:
                 self._window.destroy()
         finally:
             os._exit(0)
         return {"ok": True}
+
+    def create_restore_point(self) -> Dict[str, Any]:
+        """Windows Sistem Geri Yükleme Noktası oluşturur (24 saatlik bekleme sınırını aşar)."""
+        if not IS_WINDOWS:
+            return {"ok": False, "message": "Sistem geri yükleme noktası yalnızca Windows'ta oluşturulabilir."}
+        try:
+            # Windows'un 24 saatte 1 nokta sınırlamasını geçici kaldır
+            reg_write(
+                HKLM,
+                r"SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore",
+                "SystemRestorePointCreationFrequency",
+                0,
+                REG_DWORD,
+            )
+            stamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
+            desc = f"Logi Backup ({stamp})"
+            ps_cmd = (
+                "$ErrorActionPreference = 'Stop'; "
+                "Enable-ComputerRestore -Drive ($env:SystemDrive + '\\'); "
+                f"Checkpoint-Computer -Description '{desc}' -RestorePointType 'MODIFY_SETTINGS'"
+            )
+            code, out, err = run_cmd(
+                ["powershell", "-NoProfile", "-NonInteractive", "-Command", ps_cmd],
+                timeout=45,
+            )
+            if code != 0:
+                detail = (err or out or "Sistem Koruması (Volume Shadow Copy) devre dışı olabilir.").strip()
+                return {"ok": False, "message": f"Geri yükleme noktası oluşturulamadı: {detail[:180]}"}
+            self._last_restore_point = stamp
+            return {
+                "ok": True,
+                "created_at": stamp,
+                "message": f"Sistem Geri Yükleme Noktası oluşturuldu: {desc}",
+            }
+        except PermissionError:
+            return {"ok": False, "message": "Geri yükleme noktası için Yönetici izni gerekiyor."}
+        except Exception as exc:
+            return {"ok": False, "message": f"Geri yükleme noktası hatası: {exc}"}
+
+    def launch_disk_cleanup(self) -> Dict[str, Any]:
+        """Windows yerleşik Disk Temizleme aracını (cleanmgr.exe) başlatır."""
+        if not IS_WINDOWS:
+            return {"ok": False, "message": "Disk Temizleme yalnızca Windows'ta çalışır."}
+        try:
+            subprocess.Popen(["cleanmgr.exe"], creationflags=CREATE_NO_WINDOW)
+            return {"ok": True, "message": "Windows Disk Temizleme (cleanmgr.exe) başlatıldı."}
+        except Exception as exc:
+            return {"ok": False, "message": f"Disk Temizleme başlatılamadı: {exc}"}
 
     def create_desktop_shortcut(self) -> Dict[str, Any]:
         """Tek tıkla Windows Masaüstüne uygulama kısayolu (.lnk) oluşturur."""
@@ -1264,6 +1542,8 @@ class SystemOptimizerAPI:
             "power_plan": power_plan,
             "tasks": tasks,
             "last_cleanup": self._last_cleanup,
+            "last_restore_point": self._last_restore_point,
+            "background_mode": self._background_mode,
         }
 
     # --- Modül 1: Group Policy ---
@@ -1306,20 +1586,56 @@ class SystemOptimizerAPI:
         run_gpupdate_async()
         return {"ok": True, "message": "Grup İlkesi yenilemesi (gpupdate /force) arka planda başlatıldı."}
 
-    # --- Toplu İşlemler (Önerilenleri Uygula / Varsayılana Döndür) ---
-    def apply_recommended(self) -> Dict[str, Any]:
-        """Güvenli ve donanım bağımsız önerilen ayarları tek tıkla uygular."""
+    # --- Toplu İşlemler (3 Kademeli Profil: Mini / Tavsiye / Gelişmiş & Varsayılana Döndür) ---
+    def apply_recommended(self, tier: str = "recommended") -> Dict[str, Any]:
+        """Seçilen kademeye (mini | recommended | advanced) göre matematiksel optimizasyon paketini uygular."""
+        tier_key = str(tier or "recommended").strip().lower()
+        if tier_key not in ("mini", "recommended", "advanced"):
+            tier_key = "recommended"
+
+        mini_policies = {"telemetry", "wer_policy", "activity_history", "consumer_content", "delivery_opt"}
+        mini_services = {"DiagTrack", "dmwappushservice"}
+        mini_tweaks = {"gamedvr", "bing_search", "store_suggestions"}
+        mini_tasks = {"compat_appraiser", "ceip_consolidator"}
+
+        if tier_key == "mini":
+            target_policies = [pid for pid in POLICY_SPECS if pid in mini_policies]
+            target_services = [sid for sid in SERVICE_SPECS if sid in mini_services]
+            target_tweaks = [tid for tid in TWEAK_IDS if tid in mini_tweaks]
+            target_power = False
+            target_tasks = [tid for tid in TASK_SPECS if tid in mini_tasks]
+            tier_label = "Mini"
+            kept_note = "Güç planı, servislerin çoğu ve İleri Düzey ayarlar korundu"
+        elif tier_key == "advanced":
+            target_policies = list(POLICY_SPECS.keys())
+            target_services = [sid for sid in SERVICE_SPECS if sid != "Spooler"]
+            target_tweaks = [tid for tid in TWEAK_IDS if tid != "win11_context"]
+            target_power = True
+            target_tasks = list(TASK_SPECS.keys())
+            tier_label = "Gelişmiş"
+            kept_note = "İleri Düzey ayarlar ve Arama dahil uygulandı · yalnızca Yazıcı ve sağ tık tercihi korundu"
+        else:
+            target_policies = [pid for pid, spec in POLICY_SPECS.items() if not spec.get("advanced")]
+            target_services = [sid for sid, spec in SERVICE_SPECS.items() if not spec["caution"]]
+            target_tweaks = [
+                tid for tid in TWEAK_IDS if tid != "win11_context" and tid not in ADVANCED_TWEAK_IDS
+            ]
+            target_power = True
+            target_tasks = list(TASK_SPECS.keys())
+            tier_label = "Tavsiye"
+            kept_note = "İleri Düzey ayarlar, Yazıcı ve Windows Search korundu"
+
         errors: List[str] = []
         applied = 0
-        for pid in POLICY_SPECS:
+
+        for pid in target_policies:
             r = apply_policy(pid, True)
             if r.get("ok"):
                 applied += 1
             else:
                 errors.append(f"{pid}: {r.get('message')}")
-        for sid, spec in SERVICE_SPECS.items():
-            if spec["caution"]:
-                continue  # WSearch ve Spooler kullanıcı tercihine bırakılır
+
+        for sid in target_services:
             st = read_service_state(sid)
             if not st.get("exists"):
                 continue
@@ -1328,29 +1644,33 @@ class SystemOptimizerAPI:
                 applied += 1
             else:
                 errors.append(f"{sid}: {r.get('message')}")
-        for tid in TWEAK_IDS:
-            if tid == "win11_context":
-                continue  # Görsel tercih kullanıcıya bırakılır
+
+        for tid in target_tweaks:
             r = apply_tweak(tid, True)
             if r.get("ok"):
                 applied += 1
             else:
                 errors.append(f"{tid}: {r.get('message')}")
-        r_pwr = apply_power_plan(True)
-        if r_pwr.get("ok"):
-            applied += 1
-        else:
-            errors.append(f"power: {r_pwr.get('message')}")
-        for task_id in TASK_SPECS:
+
+        if target_power:
+            r_pwr = apply_power_plan(True)
+            if r_pwr.get("ok"):
+                applied += 1
+            else:
+                errors.append(f"power: {r_pwr.get('message')}")
+
+        for task_id in target_tasks:
             r = apply_task(task_id, True)
             if r.get("ok"):
                 applied += 1
+
         run_gpupdate_async()
         return {
             "ok": True,
+            "tier": tier_key,
             "applied": applied,
             "errors": errors,
-            "message": f"{applied} önerilen optimizasyon uygulandı. (Yazıcı/Arama korundu)",
+            "message": f"{tier_label} profili uygulandı ({applied} ayar). ({kept_note})",
             "state": self.get_initial_state(),
         }
 
@@ -1690,19 +2010,25 @@ def main() -> None:
     api.attach_window(window)
 
     def on_closing() -> bool:
-        # X veya Alt+F4 yerine sistem tepsisine küçült (tepsi aktifse)
-        if HAS_TRAY:
+        # Arka planda çalışma aktifse sistem tepsisine gizle; kapalıysa tamamen çık
+        if api.is_background_mode() and HAS_TRAY:
             try:
                 window.hide()
                 return False
             except Exception:
                 return True
+        if api._tray_icon:
+            try:
+                api._tray_icon.stop()
+            except Exception:
+                pass
         return True
 
     window.events.closing += on_closing
 
     def on_started() -> None:
-        start_system_tray(window, api)
+        if api.is_background_mode():
+            start_system_tray(window, api)
 
     webview.start(on_started, gui="edgechromium" if IS_WINDOWS else None, debug=False)
 

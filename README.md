@@ -5,12 +5,6 @@
 > **English:** Portable, zero-install, 100% offline & open-source Windows 10/11 latency optimization and driver maintenance panel with built-in **TR / EN** language toggle and 100% reversible controls.
 >
 > **Creator:** [Alpologi (@ceddstark)](https://x.com/ceddstark)
-<img width="1580" height="1074" alt="Screenshot 2026-12-16 212849" src="https://github.com/user-attachments/assets/472f8e76-4eac-448c-8396-d1330204efa4" />
-<img width="1580" height="1108" alt="Screenshot 2026-12-16 212911" src="https://github.com/user-attachments/assets/0885c2fc-0f1e-4ed8-9742-21f6a4ca3ff6" />
-<img width="1567" height="1098" alt="Screenshot 2026-12-16 212900" src="https://github.com/user-attachments/assets/e2222b90-7d43-4b29-8f92-e6c594388405" />
-
-
-
 
 ---
 
@@ -28,19 +22,19 @@
 
 - **%100 Çevrimdışı ve Açık Kaynak:** Tüm Windows kayıt defteri, servis, güç planı ve temizlik işlemleri tek bir okunabilir Python dosyasında (`main.py`) açıkça yer alır. Sıfır telemetri, sıfır arka plan ağ isteği.
 - **Gerçekçi Performans Yaklaşımı:** Donanım değişmedikçe yazılımsal ayarlar ortalama FPS'yi mucizevi biçimde yükseltmez; Logi arka plan yükünü ve sistem kesintilerini azaltarak **frametime tutarlılığı**, **daha akıcı oyun deneyimi (daha az stutter)** ve **daha düşük sistem / giriş gecikmesi (input lag)** hedefler.
-- **Tamamen Geri Alınabilir:** Her ayarı tek tek kapatabilir veya **"Varsayılana Dön"** butonuyla tüm sistemi Windows varsayılanlarına döndürebilirsiniz.
-- **Donanım ve Oyun Dostu:** Xbox ve Bluetooth servislerine kesinlikle dokunulmaz.
-- **TR / EN Dil Desteği & Profil Yedekleme:** Tek tıkla Türkçe/İngilizce geçiş yapabilir, ayarlarınızı `export_profile.json` olarak yedekleyip format sonrası geri yükleyebilirsiniz.
+- **Tamamen Geri Alınabilir & Geri Yükleme Noktası:** Değişiklik öncesi tek tıkla Windows Sistem Geri Yükleme Noktası oluşturabilir, her ayarı tek tek kapatabilir veya **"Varsayılana Dön"** ile tüm sistemi Windows varsayılanlarına döndürebilirsiniz.
+- **3 Kademeli Akıllı Profil (`Mini` · `Tavsiye` · `Gelişmiş`):** **Mini** (12 ayar · pil ve günlük kullanım dostu), **Tavsiye** (33 ayar · dengeli oyun/gecikme, İleri Düzey & Yazıcı & Arama korunur) veya **Gelişmiş** (38 ayar · İleri Düzey sistem korumaları dahil, onaylı) seçeneklerinden birini seçip tek tıkla uygulayabilirsiniz. Xbox ve Bluetooth servislerine kesinlikle dokunulmaz.
+- **Arka Plan Kontrolü, TR / EN Dil & Profil Yedekleme:** Arka planda (sistem tepsisinde) çalışma modunu tek butonla açıp kapatabilir, Türkçe/İngilizce geçiş yapabilir ve ayarlarınızı `export_profile.json` olarak yedekleyebilirsiniz.
 
 ---
 
 ## Modüller
 
-1. **Group Policy İlkeleri:** QoS bant genişliği rezervasyonu, arka plan UWP uygulamaları, telemetri, Windows Update manuel onay, Windows Update sürücü engelleme, WER kapatma (+ arka planda `gpupdate /force`).
+1. **Group Policy İlkeleri:** QoS bant genişliği, arka plan UWP uygulamaları, telemetri, Windows Update manuel onay ve sürücü engelleme, WER, Etkinlik Geçmişi, önerilen/reklam uygulama kurulumu, P2P güncelleme paylaşımı (Delivery Optimization), Görev Çubuğu Widget/Haberler, sistem geneli konum servisi *(Advanced)*.
 2. **Minimal Servis Optimizasyonu:** `DiagTrack`, `dmwappushservice`, `SysMain`, `WSearch` *(isteğe bağlı)*, `WerSvc`, `RemoteRegistry`, `Spooler` *(donanım bağımlı)*, `MapsBroker`, `RetailDemo`.
-3. **Performans & Giriş Gecikmesi (Input Lag):** GameDVR kapatma *(Xbox Game Bar korunur)*, **Windows Fare İvmesini canlı kapatma (`SPI_SETMOUSE`)**, MMCSS `SystemResponsiveness`, `NetworkThrottlingIndex`, Hibernation, `MenuShowDelay`, Windows 11 klasik sağ tık menüsü, Başlat Menüsü Web/Bing araması.
+3. **Performans & Giriş Gecikmesi (Input Lag):** GameDVR kapatma *(Xbox Game Bar korunur)*, canlı fare ivmesi kapatma (`SPI_SETMOUSE`), MMCSS `SystemResponsiveness`, `NetworkThrottlingIndex`, Hibernation, `MenuShowDelay`, Windows 11 klasik sağ tık menüsü, Başlat Web/Bing araması, Görev Çubuğundan sağ tıkla hızlı görev sonlandırma, Dosya Gezgini otomatik klasör tipi taraması, Başlat/Ayarlar tanıtım önerileri; ayrıca *Advanced* olarak donanım eşlikçi uygulama engeli, anakart WPBT engeli ve otomatik BitLocker engeli.
 4. **Güç Planı & Zamanlanmış Görevler:** Ultimate Performance güç planı ve arka plan telemetri/bakım görevleri.
-5. **DDU, Güvenli Mod & Sürücü Merkezi:** Tek tıkla Güvenli Mod (Minimal) giriş/çıkış, resmi AMD/NVIDIA sürücü bağlantıları, DDU başlatıcı, Geçici Dosya + isteğe bağlı DirectX Shader Cache (`D3DSCache`) temizleyici.
+5. **DDU, Güvenli Mod & Sürücü Merkezi:** Tek tıkla Güvenli Mod (Minimal) giriş/çıkış, resmi AMD/NVIDIA sürücü bağlantıları, DDU başlatıcı, Geçici Dosya + isteğe bağlı DirectX Shader Cache (`D3DSCache`) temizleyici ve Windows Disk Temizleme (`cleanmgr`).
 
 ---
 

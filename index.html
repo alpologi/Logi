@@ -451,6 +451,40 @@ button:focus-visible{box-shadow:0 0 0 2px rgba(255,255,255,.55)}
   background:rgba(255,69,58,.06);
 }
 .tool-btn.danger:hover{background:rgba(255,69,58,.14);border-color:rgba(255,69,58,.5)}
+.tool-btn.accent{
+  border-color:rgba(59,130,246,.38);
+  background:rgba(30,58,138,.22);
+  color:#e2edff;
+}
+.tool-btn.accent:hover{background:rgba(37,99,235,.32);border-color:rgba(96,165,250,.55)}
+.tool-btn.bg-toggle{
+  gap:8px;
+}
+.tool-btn.bg-toggle.active{
+  border-color:rgba(48,209,88,.36);
+  background:rgba(48,209,88,.08);
+  color:#d9fbe2;
+}
+.tool-btn.bg-toggle.active:hover{
+  background:rgba(48,209,88,.15);
+  border-color:rgba(48,209,88,.55);
+}
+.bg-dot{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:rgba(255,255,255,.32);
+  transition:background .2s,box-shadow .2s;
+  flex:none;
+}
+.tool-btn.bg-toggle.active .bg-dot{
+  background:var(--green);
+  box-shadow:0 0 8px rgba(48,209,88,.85);
+}
+.tool-btn.busy{
+  opacity:.55;
+  pointer-events:none;
+}
 
 /* Transparency Info Callout (OLED hairline style - zero thick left border) */
 .info-callout{
@@ -502,7 +536,8 @@ button:focus-visible{box-shadow:0 0 0 2px rgba(255,255,255,.55)}
   display:flex;
   flex-direction:column;
   align-items:flex-end;
-  gap:8px;
+  gap:9px;
+  min-width:288px;
 }
 .opt-counter{
   font-family:var(--mono);
@@ -519,7 +554,117 @@ button:focus-visible{box-shadow:0 0 0 2px rgba(255,255,255,.55)}
   color:var(--mute);
   margin-left:6px;
 }
-.info-btns{display:flex;align-items:center;gap:8px}
+.preset-seg{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:4px;
+  padding:4px;
+  width:100%;
+  border-radius:12px;
+  background:rgba(255,255,255,.04);
+  border:1px solid var(--hair);
+}
+.preset-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  height:32px;
+  padding:0 12px;
+  border-radius:8px;
+  border:1px solid transparent;
+  background:transparent;
+  color:rgba(255,255,255,.56);
+  font-size:12px;
+  font-weight:500;
+  letter-spacing:-.01em;
+  white-space:nowrap;
+  transition:background .16s var(--ease),border-color .16s,color .16s;
+}
+.preset-btn:hover{color:#fff;background:rgba(255,255,255,.06)}
+.preset-dot{
+  width:5px;
+  height:5px;
+  border-radius:50%;
+  background:rgba(255,255,255,.22);
+  transition:background .18s,box-shadow .18s;
+  flex:none;
+}
+.preset-btn.active[data-tier="mini"]{
+  background:rgba(48,209,88,.13);
+  border-color:rgba(48,209,88,.38);
+  color:#e2fce8;
+  font-weight:600;
+}
+.preset-btn.active[data-tier="mini"] .preset-dot{
+  background:var(--green);
+  box-shadow:0 0 7px rgba(48,209,88,.85);
+}
+.preset-btn.active[data-tier="recommended"]{
+  background:rgba(255,255,255,.13);
+  border-color:rgba(255,255,255,.26);
+  color:#fff;
+  font-weight:600;
+}
+.preset-btn.active[data-tier="recommended"] .preset-dot{
+  background:#fff;
+  box-shadow:0 0 7px rgba(255,255,255,.7);
+}
+.preset-btn.active[data-tier="advanced"]{
+  background:rgba(251,191,36,.13);
+  border-color:rgba(251,191,36,.42);
+  color:#fef08a;
+  font-weight:600;
+}
+.preset-btn.active[data-tier="advanced"] .preset-dot{
+  background:var(--amber);
+  box-shadow:0 0 7px rgba(251,191,36,.85);
+}
+.preset-math{
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+}
+.preset-math-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  font-family:var(--mono);
+  font-size:10.5px;
+  color:var(--dim);
+  font-variant-numeric:tabular-nums;
+}
+.preset-math-top b{color:#fff;font-weight:600}
+.preset-math-delta{font-weight:600}
+.preset-math-delta.plus{color:var(--green-txt)}
+.preset-math-delta.adv{color:var(--amber)}
+.preset-math-delta.done{color:var(--mute)}
+.preset-math-sub{
+  font-size:11px;
+  color:var(--mute);
+  text-align:right;
+  line-height:1.3;
+}
+.preset-bar{
+  width:100%;
+  height:3px;
+  border-radius:999px;
+  background:rgba(255,255,255,.08);
+  overflow:hidden;
+}
+.preset-bar-fill{
+  height:100%;
+  width:82%;
+  border-radius:999px;
+  background:#fff;
+  transition:width .28s var(--ease),background .2s;
+}
+.preset-bar-fill.mini{background:var(--green)}
+.preset-bar-fill.recommended{background:#fff}
+.preset-bar-fill.advanced{background:var(--amber)}
+.info-btns{display:flex;align-items:center;gap:8px;width:100%;justify-content:flex-end}
 
 /* Spring-Sliding Segmented Navigation (Reference index.html exact mechanic) */
 .nav-row{
@@ -1062,7 +1207,10 @@ button:focus-visible{box-shadow:0 0 0 2px rgba(255,255,255,.55)}
 @media (max-width:960px){
   .grid{grid-template-columns:1fr}
   .info-callout{flex-direction:column}
-  .info-stat{align-items:flex-start}
+  .info-stat{align-items:flex-start;width:100%;min-width:0}
+  .preset-math{align-items:flex-start}
+  .preset-math-sub{text-align:left}
+  .info-btns{justify-content:flex-start;flex-wrap:wrap}
 }
 @media (max-width:620px){
   .act-grid{grid-template-columns:1fr}
@@ -1152,9 +1300,9 @@ button:focus-visible{box-shadow:0 0 0 2px rgba(255,255,255,.55)}
           </div>
         </div>
         <div class="util-row">
-          <button type="button" class="tool-btn" id="btn-shortcut" data-i18n-title="shortcutTitle" title="Masaüstüne kısayol oluştur">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-            <span data-i18n="btnShortcut">Masaüstü Kısayolu</span>
+          <button type="button" class="tool-btn accent" id="btn-restore-point" data-i18n-title="restoreTitle" title="Değişiklik öncesi Windows Sistem Geri Yükleme Noktası oluştur">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+            <span id="btn-restore-lbl" data-i18n="btnRestorePoint">Geri Yükleme Noktası</span>
           </button>
           <button type="button" class="tool-btn" id="btn-export" data-i18n-title="exportTitle" title="Mevcut ayarları export_profile.json olarak dışa aktar">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -1166,6 +1314,10 @@ button:focus-visible{box-shadow:0 0 0 2px rgba(255,255,255,.55)}
           </button>
           <button type="button" class="tool-btn" id="btn-gpupdate" data-i18n-title="gpupdateTitle" title="Arka planda gpupdate /force çalıştır">
             gpupdate /force
+          </button>
+          <button type="button" class="tool-btn bg-toggle active" id="btn-bg-mode" data-i18n-title="bgModeTitle" title="Kapat (X) tuşuna basıldığında Logi'nin arka planda sistem tepsisinde çalışmasını aç/kapat" aria-pressed="true">
+            <span class="bg-dot" aria-hidden="true"></span>
+            <span id="btn-bg-lbl">Arka Planda Çalış: Açık</span>
           </button>
         </div>
       </section>
@@ -1187,9 +1339,28 @@ button:focus-visible{box-shadow:0 0 0 2px rgba(255,255,255,.55)}
           </div>
         </div>
         <div class="info-stat">
-          <div class="opt-counter"><span id="total-opt">0</span> / <span id="total-all">28</span><small data-i18n="lblOptimized">Optimize</small></div>
+          <div class="opt-counter"><span id="total-opt">0</span> / <span id="total-all">40</span><small data-i18n="lblOptimized">Optimize</small></div>
+          <div class="preset-seg" id="preset-seg" role="radiogroup" aria-label="Öneri Seviyesi">
+            <button type="button" class="preset-btn" data-tier="mini" aria-pressed="false">
+              <span class="preset-dot" aria-hidden="true"></span><span data-i18n="tierMini">Mini</span>
+            </button>
+            <button type="button" class="preset-btn active" data-tier="recommended" aria-pressed="true">
+              <span class="preset-dot" aria-hidden="true"></span><span data-i18n="tierRec">Tavsiye</span>
+            </button>
+            <button type="button" class="preset-btn" data-tier="advanced" aria-pressed="false">
+              <span class="preset-dot" aria-hidden="true"></span><span data-i18n="tierAdv">Gelişmiş</span>
+            </button>
+          </div>
+          <div class="preset-math">
+            <div class="preset-math-top">
+              <span id="preset-math-scope"><b>33 / 40</b> · %82</span>
+              <span class="preset-math-delta plus" id="preset-math-delta">+12 yeni</span>
+            </div>
+            <div class="preset-bar" aria-hidden="true"><div class="preset-bar-fill recommended" id="preset-bar-fill"></div></div>
+            <div class="preset-math-sub" id="preset-math-sub">Dengeli · Oyun &amp; gecikme</div>
+          </div>
           <div class="info-btns">
-            <button type="button" class="tool-btn primary" id="btn-recommended" data-i18n="btnRecommended">Önerilenleri Uygula</button>
+            <button type="button" class="tool-btn primary" id="btn-recommended">Önerilenleri Uygula · Tavsiye</button>
             <button type="button" class="tool-btn danger" id="btn-reset-all" data-i18n="btnResetAll">Varsayılana Dön</button>
           </div>
         </div>
@@ -1341,6 +1512,15 @@ button:focus-visible{box-shadow:0 0 0 2px rgba(255,255,255,.55)}
                   <small data-i18n="shaderTickDesc">Sürücü değişimi veya oyun içi gölgelendirici takılmalarında işaretleyin · oyunlar ilk açılışta shader derleyebilir.</small>
                 </span>
               </label>
+              <button type="button" class="act-btn" id="btn-disk-cleanup" style="width:100%;margin-top:8px">
+                <div class="act-ico">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+                </div>
+                <div style="min-width:0;flex:1">
+                  <b data-i18n="btnDiskCleanTitle">Windows Disk Temizleme (cleanmgr)</b>
+                  <small data-i18n="btnDiskCleanSub">Eski Windows Update kalıntıları ve sistem önbellekleri için yerleşik temizleyiciyi aç</small>
+                </div>
+              </button>
             </div>
 
             <div class="sub-sec">
@@ -1411,9 +1591,17 @@ button:focus-visible{box-shadow:0 0 0 2px rgba(255,255,255,.55)}
       tbRestore: "Önceki Boyuta Döndür",
       tbTray: "Sistem Tepsisine Al",
       tbClose: "Kapat (Sistem Tepsisine Gizle)",
+      tbCloseExit: "Kapat (Uygulamadan Tam Çık)",
       heroTagline: "Sistem Optimizasyon, Performans & Sürücü Kontrol Paneli",
-      shortcutTitle: "Masaüstüne kısayol oluştur",
-      btnShortcut: "Masaüstü Kısayolu",
+      restoreTitle: "Değişiklik öncesi Windows Sistem Geri Yükleme Noktası oluştur",
+      btnRestorePoint: "Geri Yükleme Noktası",
+      btnRestoreBusy: "Oluşturuluyor…",
+      bgModeTitle: "Kapat (X) tuşuna basıldığında Logi'nin arka planda sistem tepsisinde çalışmasını aç/kapat",
+      bgModeOn: "Arka Planda Çalış: Açık",
+      bgModeOff: "Arka Planda Çalış: Kapalı",
+      lblAdvanced: "Advanced · İleri Düzey",
+      btnDiskCleanTitle: "Windows Disk Temizleme (cleanmgr)",
+      btnDiskCleanSub: "Eski Windows Update kalıntıları ve sistem önbellekleri için yerleşik temizleyiciyi aç",
       exportTitle: "Mevcut ayarları export_profile.json olarak dışa aktar",
       btnExport: "Dışa Aktar",
       importTitle: "Format sonrası profil JSON dosyasından geri yükle",
@@ -1422,6 +1610,12 @@ button:focus-visible{box-shadow:0 0 0 2px rgba(255,255,255,.55)}
       infoTitle: "Şeffaf Performans Notu · Gerçekçi Beklenti",
       infoBody: "Donanım değişikliği yapılmadıkça yazılımsal ayarlar <strong>ortalama FPS değerini aşırı yükseltmez</strong>. Bu paneldeki tüm ilkeler, servis kontrolleri ve gecikme düzenlemeleri; arka plan yükünü ve kesme (interrupt) gürültüsünü azaltarak <strong>frametime tutarlılığı sağlamak</strong>, anlık takılmaları (<strong>stutter</strong>) önlemek ve <strong>sistem / giriş gecikmesini (input lag)</strong> düşürmek için tasarlanmıştır. Tüm ayarlar tek tıkla geri alınabilir.",
       lblOptimized: "Optimize",
+      tierMini: "Mini",
+      tierRec: "Tavsiye",
+      tierAdv: "Gelişmiş",
+      tierDescMini: "Hafif · Pil & günlük kullanım",
+      tierDescRec: "Dengeli · Oyun & gecikme",
+      tierDescAdv: "Agresif · İleri Düzey & Arama dahil",
       btnRecommended: "Önerilenleri Uygula",
       btnResetAll: "Varsayılana Dön",
       tabAll: "Tüm Modüller",
@@ -1432,7 +1626,7 @@ button:focus-visible{box-shadow:0 0 0 2px rgba(255,255,255,.55)}
       deckPolicyTitle: "Group Policy İlkeleri",
       deckPolicySub: "gpedit.msc kayıt defteri karşılıkları · değişiklik sonrası otomatik gpupdate /force",
       deckTweaksTitle: "Performans ve Giriş Gecikmesi",
-      deckTweaksSub: "WinUtil tarzı fare ivmesi, MMCSS, ağ kısıtlaması ve GameDVR ayarları",
+      deckTweaksSub: "Giriş gecikmesi, MMCSS, ağ akışı, Gezgin, görev çubuğu ve ileri düzey sistem ayarları",
       explorerFoot: "Sağ tık menüsü ve Explorer ilkeleri için Gezgin'i yenileyebilirsiniz.",
       btnExplorer: "Explorer Yenile",
       deckPowerTitle: "Güç Planı ve Zamanlanmış Görevler",
@@ -1498,7 +1692,7 @@ button:focus-visible{box-shadow:0 0 0 2px rgba(255,255,255,.55)}
       toastExplorerOk: "Windows Gezgini (explorer.exe) yeniden başlatıldı.",
       toastExportOk: "Profil dışa aktarıldı.",
       toastImportOk: "Profil başarıyla geri yüklendi.",
-      toastRecDone: "Önerilen optimizasyonlar uygulandı (Yazıcı ve Windows Search korundu).",
+      toastRecDone: "Önerilen optimizasyonlar uygulandı (İleri Düzey ayarlar, Yazıcı ve Windows Search korundu).",
       toastResetDone: "Tüm ayarlar Windows varsayılan değerine geri döndürüldü.",
       toastDduStarted: "Display Driver Uninstaller (DDU) yönetici izniyle başlatıldı.",
       toastSafeEnter: "Güvenli Mod (Minimal) ayarlandı. Sistem yeniden başlatılıyor...",
@@ -1520,6 +1714,20 @@ button:focus-visible{box-shadow:0 0 0 2px rgba(255,255,255,.55)}
       toastToggleTask: (name, on) => `${name} ${on ? "devre dışı bırakıldı." : "yeniden etkinleştirildi."}`,
       toastTogglePower: on => on ? "Ultimate Performance güç planı aktif edildi." : "Dengeli güç planına geri dönüldü.",
       toastLangSwitched: "Dil Türkçe olarak değiştirildi.",
+      toastRestoreOk: "Sistem Geri Yükleme Noktası başarıyla oluşturuldu.",
+      toastDiskCleanOk: "Windows Disk Temizleme (cleanmgr) başlatıldı.",
+      toastBgOn: "Arka planda çalışma aktif: Kapat (X) tuşu Logi'yi sistem tepsisine gizler.",
+      toastBgOff: "Arka planda çalışma kapatıldı: Kapat (X) tuşu uygulamadan tamamen çıkar.",
+      presetMathPending: (name, pct, total, toApply, desc, isAdv) =>
+        `<b>${name}</b> (${total} ayar · %${pct}) · <span class="${isAdv ? "delta-adv" : "delta-plus"}">+${toApply} yeni</span> · ${desc}`,
+      presetMathReady: (name, pct, total, desc) =>
+        `<b>${name}</b> (${total}/${total} aktif · %${pct}) · ${desc}`,
+      modalAdvTitle: "Gelişmiş Profili Uygula",
+      modalAdvDesc: "Gelişmiş profil, Tavsiye ayarlarına ek olarak İleri Düzey sistem korumalarını ve Windows Search indeksleme kontrolünü de uygular. Fiziksel Yazıcı (Spooler) ve klasik sağ tık tercihi yine korunur.",
+      modalAdvCode: "+ Konum · Donanım Eşlikçi · WPBT · BitLocker · Windows Search",
+      modalAdvBtn: "Gelişmiş Profili Uygula",
+      toastApplyingTier: name => `${name} profili uygulanıyor…`,
+      toastTierDone: (name, applied) => `${name} profili uygulandı (${applied} ayar).`,
       tipLabel: "KONUM & İŞLEM"
     },
     en: {
@@ -1530,9 +1738,17 @@ button:focus-visible{box-shadow:0 0 0 2px rgba(255,255,255,.55)}
       tbRestore: "Restore Window Size",
       tbTray: "Minimize to System Tray",
       tbClose: "Close (Hide to System Tray)",
+      tbCloseExit: "Close (Quit Completely)",
       heroTagline: "System Optimization, Low-Latency & Driver Control Panel",
-      shortcutTitle: "Create Desktop shortcut",
-      btnShortcut: "Desktop Shortcut",
+      restoreTitle: "Create a Windows System Restore Point before making changes",
+      btnRestorePoint: "Restore Point",
+      btnRestoreBusy: "Creating…",
+      bgModeTitle: "Toggle whether closing Logi keeps it running quietly in the system tray",
+      bgModeOn: "Background Mode: On",
+      bgModeOff: "Background Mode: Off",
+      lblAdvanced: "Advanced",
+      btnDiskCleanTitle: "Windows Disk Cleanup (cleanmgr)",
+      btnDiskCleanSub: "Open built-in Windows Disk Cleanup for old update files & system caches",
       exportTitle: "Export current configuration to export_profile.json",
       btnExport: "Export Profile",
       importTitle: "Restore configuration from JSON backup after OS reinstall",
@@ -1541,6 +1757,12 @@ button:focus-visible{box-shadow:0 0 0 2px rgba(255,255,255,.55)}
       infoTitle: "Transparent Performance Note · Realistic Expectations",
       infoBody: "Without hardware upgrades, software tweaks will <strong>not dramatically increase average FPS</strong>. Every policy, service control, and latency adjustment here is engineered to reduce background load and interrupt noise—delivering <strong>consistent frametimes</strong>, eliminating <strong>micro-stutter</strong>, and lowering <strong>system / input lag</strong>. Every change is 100% reversible.",
       lblOptimized: "Optimized",
+      tierMini: "Mini",
+      tierRec: "Recommended",
+      tierAdv: "Advanced",
+      tierDescMini: "Light · Battery & daily safe",
+      tierDescRec: "Balanced · Gaming & low-latency",
+      tierDescAdv: "Aggressive · Includes Advanced & Search",
       btnRecommended: "Apply Recommended",
       btnResetAll: "Reset Defaults",
       tabAll: "All Modules",
@@ -1551,7 +1773,7 @@ button:focus-visible{box-shadow:0 0 0 2px rgba(255,255,255,.55)}
       deckPolicyTitle: "Group Policy Controls",
       deckPolicySub: "gpedit.msc Registry equivalents · automatic silent gpupdate /force after changes",
       deckTweaksTitle: "Performance & Input Lag Tweaks",
-      deckTweaksSub: "WinUtil-style mouse acceleration, MMCSS, network throttling & GameDVR controls",
+      deckTweaksSub: "Input lag, MMCSS, network flow, Explorer, taskbar & advanced system controls",
       explorerFoot: "Restart Windows Explorer to apply classic context menu & Explorer policies.",
       btnExplorer: "Restart Explorer",
       deckPowerTitle: "Power Plan & Scheduled Tasks",
@@ -1617,7 +1839,7 @@ button:focus-visible{box-shadow:0 0 0 2px rgba(255,255,255,.55)}
       toastExplorerOk: "Windows Explorer (explorer.exe) restarted.",
       toastExportOk: "Profile exported successfully.",
       toastImportOk: "Profile restored successfully.",
-      toastRecDone: "Recommended optimizations applied (Printer & Windows Search kept).",
+      toastRecDone: "Recommended optimizations applied (Advanced tweaks, Printer & Windows Search kept).",
       toastResetDone: "All settings restored to Windows defaults.",
       toastDduStarted: "Display Driver Uninstaller (DDU) launched with Admin rights.",
       toastSafeEnter: "Safe Mode (Minimal) configured. Restarting system...",
@@ -1639,6 +1861,20 @@ button:focus-visible{box-shadow:0 0 0 2px rgba(255,255,255,.55)}
       toastToggleTask: (name, on) => `${name} ${on ? "disabled." : "re-enabled."}`,
       toastTogglePower: on => on ? "Ultimate Performance power plan activated." : "Switched back to Balanced power plan.",
       toastLangSwitched: "Language switched to English.",
+      toastRestoreOk: "Windows System Restore Point created successfully.",
+      toastDiskCleanOk: "Windows Disk Cleanup (cleanmgr) launched.",
+      toastBgOn: "Background mode enabled: Close (X) minimizes Logi to the system tray.",
+      toastBgOff: "Background mode disabled: Close (X) completely exits Logi.",
+      presetMathPending: (name, pct, total, toApply, desc, isAdv) =>
+        `<b>${name}</b> (${total} tweaks · ${pct}%) · <span class="${isAdv ? "delta-adv" : "delta-plus"}">+${toApply} new</span> · ${desc}`,
+      presetMathReady: (name, pct, total, desc) =>
+        `<b>${name}</b> (${total}/${total} active · ${pct}%) · ${desc}`,
+      modalAdvTitle: "Apply Advanced Profile",
+      modalAdvDesc: "Advanced applies all Recommended settings plus Advanced system policies and Windows Search indexing control. Print Spooler and classic context menu remain untouched.",
+      modalAdvCode: "+ Location · Device Companion · WPBT · BitLocker · Windows Search",
+      modalAdvBtn: "Apply Advanced Profile",
+      toastApplyingTier: name => `Applying ${name} profile…`,
+      toastTierDone: (name, applied) => `${name} profile applied (${applied} settings).`,
       tipLabel: "TARGET & ACTION"
     }
   };
@@ -1679,6 +1915,37 @@ button:focus-visible{box-shadow:0 0 0 2px rgba(255,255,255,.55)}
       title: { tr: "Windows Hata Raporlamayı (WER) Kapat", en: "Disable Windows Error Reporting (WER)" },
       desc: { tr: "Uygulama çökmeleri sonrası otomatik hata raporu toplanmasını ve gönderilmesini kapatır.", en: "Disables automatic crash report collection and background upload." },
       detail: "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Error Reporting → Disabled = 1 (DWORD)"
+    },
+    {
+      id: "activity_history",
+      title: { tr: "Etkinlik Geçmişi ve Zaman Çizelgesi İzlemeyi Kapat", en: "Disable Activity Timeline & History Sync" },
+      desc: { tr: "Açılan dosya ve uygulama geçmişinin kaydedilip Microsoft hesabıyla eşitlenmesini kapatır.", en: "Stops Windows from recording and syncing your app and file activity history." },
+      detail: "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System → EnableActivityFeed / PublishUserActivities / UploadUserActivities = 0"
+    },
+    {
+      id: "consumer_content",
+      title: { tr: "Önerilen Uygulama ve Otomatik Reklam Kurulumunu Engelle", en: "Block Auto-Installed Promotional Apps" },
+      desc: { tr: "Windows'un arka planda sponsorlu uygulamaları veya ipucu tanıtımlarını kurmasını önler.", en: "Stops Windows from silently installing sponsored Store apps and promotional tips." },
+      detail: "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent → DisableWindowsConsumerFeatures = 1, DisableSoftLanding = 1"
+    },
+    {
+      id: "delivery_opt",
+      title: { tr: "P2P Güncelleme Paylaşımını (Delivery Optimization) Kapat", en: "Disable P2P Update Sharing (Delivery Optimization)" },
+      desc: { tr: "Windows Update dosyalarının internet bant genişliğinizi kullanarak başka bilgisayarlara gönderilmesini durdurur.", en: "Prevents Windows from using your upload bandwidth to distribute updates to other PCs." },
+      detail: "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization → DODownloadMode = 0 (HTTP Only)"
+    },
+    {
+      id: "widgets_disable",
+      title: { tr: "Görev Çubuğu Haberler ve Widget Panelini Kapat", en: "Disable Taskbar Widgets & News Feed" },
+      desc: { tr: "Görev çubuğundaki Widget akışını ve arka plan haber yenilemesini kapatır.", en: "Disables the taskbar Widgets panel and its background web feed." },
+      detail: "HKLM\\SOFTWARE\\Policies\\Microsoft\\Dsh → AllowNewsAndInterests = 0 (DWORD)"
+    },
+    {
+      id: "location_tracking",
+      title: { tr: "Sistem Geneli Konum Servisini Kapat", en: "Disable System-Wide Location Services" },
+      desc: { tr: "Windows ve uygulamaların konum erişimini kapatır; harita veya hava durumu kullanıyorsanız açık bırakın.", en: "Turns off Windows location access system-wide; leave off if you rely on maps or weather apps." },
+      detail: "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\LocationAndSensors → DisableLocation = 1, DisableWindowsLocationProvider = 1",
+      advanced: true
     }
   ];
 
@@ -1805,6 +2072,45 @@ button:focus-visible{box-shadow:0 0 0 2px rgba(255,255,255,.55)}
       title: { tr: "Başlat Menüsü Web/Bing Aramasını Kapat", en: "Disable Start Menu Web/Bing Search" },
       desc: { tr: "Başlat menüsündeki aramayı yalnızca bilgisayarınızdaki yerel uygulama ve dosyalara odaklar.", en: "Keeps Start Menu search focused strictly on your local apps and files." },
       detail: "HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer → DisableSearchBoxSuggestions = 1"
+    },
+    {
+      id: "taskbar_end_task",
+      title: { tr: "Görev Çubuğundan Sağ Tıkla Hızlı Görev Sonlandırma", en: "Taskbar Right-Click Quick End Task" },
+      desc: { tr: "Görev Yöneticisi'ni açmadan görev çubuğu ikonuna sağ tıklayıp donan uygulamayı kapatmayı açar.", en: "Adds an instant 'End Task' option when right-clicking app icons on the Windows 11 taskbar." },
+      detail: "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings → TaskbarEndTask = 1"
+    },
+    {
+      id: "folder_discovery",
+      title: { tr: "Dosya Gezgini Otomatik Klasör Tipi Taramasını Kapat", en: "Disable Explorer Auto Folder Type Scanning" },
+      desc: { tr: "Çok sayıda video veya görsel içeren klasörlerin açılırken takılmasını önleyip anında açılmasını sağlar.", en: "Stops File Explorer from scanning media metadata before displaying large folders." },
+      detail: "HKCU\\Software\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\Shell\\Bags\\AllFolders\\Shell → FolderType = \"NotSpecified\""
+    },
+    {
+      id: "store_suggestions",
+      title: { tr: "Başlat ve Ayarlar Öneri / Tanıtım İçeriklerini Kapat", en: "Disable Start & Settings Promotional Suggestions" },
+      desc: { tr: "Başlat menüsü ve Windows Ayarlar içindeki önerilen uygulama ve Microsoft tanıtım kartlarını gizler.", en: "Hides Microsoft Store app suggestions and promotional cards across Start and Settings." },
+      detail: "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager → SystemPaneSuggestionsEnabled & SubscribedContent-* = 0"
+    },
+    {
+      id: "device_companion",
+      title: { tr: "Donanım Takıldığında Otomatik Eşlikçi Uygulama İndirmeyi Engelle", en: "Stop Auto-Downloading Hardware Companion Apps" },
+      desc: { tr: "Yeni bir klavye, fare veya aygıt bağlandığında üretici yazılımlarının otomatik indirilmesini durdurur.", en: "Prevents Windows from automatically fetching OEM companion apps when plugging in peripherals." },
+      detail: "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Device Metadata → PreventDeviceMetadataFromNetwork = 1",
+      advanced: true
+    },
+    {
+      id: "wpbt_disable",
+      title: { tr: "Anakart Otomatik Yazılım Enjeksiyonunu (WPBT) Engelle", en: "Block Firmware Auto-Software Injection (WPBT)" },
+      desc: { tr: "Anakart BIOS/UEFI üzerinden Windows açılışında otomatik kurulan üretici yardımcı yazılımlarını engeller.", en: "Blocks motherboard firmware from injecting OEM utilities at Windows startup via WPBT." },
+      detail: "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager → DisableWpbtExecution = 1 (DWORD)",
+      advanced: true
+    },
+    {
+      id: "bitlocker_disable",
+      title: { tr: "Otomatik BitLocker Sürücü Şifrelemeyi Engelle", en: "Prevent Automatic BitLocker Device Encryption" },
+      desc: { tr: "Windows'un temiz kurulum veya oturum sonrası diskleri izinsiz otomatik şifrelemesini engeller.", en: "Prevents Windows from silently enabling automatic BitLocker encryption on system drives." },
+      detail: "HKLM\\SYSTEM\\CurrentControlSet\\Control\\BitLocker → PreventDeviceEncryption = 1 (DWORD)",
+      advanced: true
     }
   ];
 
@@ -1851,7 +2157,127 @@ button:focus-visible{box-shadow:0 0 0 2px rgba(255,255,255,.55)}
 
   let state = null;
   let activeTab = "all";
+  let selectedTier = "recommended";
   let modalHandler = null;
+
+  /* 3 Kademeli Matematiksel Profil Tanımları (Mini ⊂ Tavsiye ⊂ Gelişmiş) */
+  const PRESET_DEFS = {
+    mini: {
+      policies: ["telemetry", "wer_policy", "activity_history", "consumer_content", "delivery_opt"],
+      services: ["DiagTrack", "dmwappushservice"],
+      tweaks: ["gamedvr", "bing_search", "store_suggestions"],
+      power: false,
+      tasks: ["compat_appraiser", "ceip_consolidator"]
+    },
+    recommended: {
+      policies: POLICIES.filter(p => !p.advanced).map(p => p.id),
+      services: SERVICES.filter(s => s.id !== "WSearch" && s.id !== "Spooler").map(s => s.id),
+      tweaks: TWEAKS.filter(tw => tw.id !== "win11_context" && !tw.advanced).map(tw => tw.id),
+      power: true,
+      tasks: TASKS.map(tk => tk.id)
+    },
+    advanced: {
+      policies: POLICIES.map(p => p.id),
+      services: SERVICES.filter(s => s.id !== "Spooler").map(s => s.id),
+      tweaks: TWEAKS.filter(tw => tw.id !== "win11_context").map(tw => tw.id),
+      power: true,
+      tasks: TASKS.map(tk => tk.id)
+    }
+  };
+
+  function getTierLabel(tier) {
+    if (tier === "mini") return t("tierMini");
+    if (tier === "advanced") return t("tierAdv");
+    return t("tierRec");
+  }
+
+  function getTierDesc(tier) {
+    if (tier === "mini") return t("tierDescMini");
+    if (tier === "advanced") return t("tierDescAdv");
+    return t("tierDescRec");
+  }
+
+  function computePresetMath(tier, st) {
+    const def = PRESET_DEFS[tier] || PRESET_DEFS.recommended;
+    const allCount = POLICIES.length + SERVICES.length + TWEAKS.length + TASKS.length + 1;
+    let total = 0;
+    let already = 0;
+
+    def.policies.forEach(id => {
+      total++;
+      if (st && st.policies && st.policies[id] && st.policies[id].optimized) already++;
+    });
+    def.services.forEach(id => {
+      const sObj = st && st.services ? st.services[id] : null;
+      if (sObj && sObj.exists === false) return;
+      total++;
+      if (sObj && sObj.optimized) already++;
+    });
+    def.tweaks.forEach(id => {
+      total++;
+      if (st && st.tweaks && st.tweaks[id] && st.tweaks[id].optimized) already++;
+    });
+    if (def.power) {
+      total++;
+      if (st && st.power_plan && st.power_plan.ultimate_active) already++;
+    }
+    def.tasks.forEach(id => {
+      const tkObj = st && st.tasks ? st.tasks[id] : null;
+      if (tkObj && tkObj.exists === false) return;
+      total++;
+      if (tkObj && tkObj.optimized) already++;
+    });
+
+    const pct = allCount > 0 ? Math.round((total / allCount) * 100) : 0;
+    return {
+      total,
+      already,
+      toApply: Math.max(0, total - already),
+      pct
+    };
+  }
+
+  function syncPresetUi() {
+    const allCount = POLICIES.length + SERVICES.length + TWEAKS.length + TASKS.length + 1;
+    const m = computePresetMath(selectedTier, state);
+
+    $$("#preset-seg .preset-btn").forEach(b => {
+      const isAct = b.dataset.tier === selectedTier;
+      b.classList.toggle("active", isAct);
+      b.setAttribute("aria-pressed", String(isAct));
+    });
+
+    const name = getTierLabel(selectedTier);
+    const desc = getTierDesc(selectedTier);
+    const scopeEl = $("#preset-math-scope");
+    if (scopeEl) {
+      scopeEl.innerHTML = lang === "en"
+        ? `<b>${m.total} / ${allCount}</b> tweaks · ${m.pct}%`
+        : `<b>${m.total} / ${allCount}</b> ayar · %${m.pct}`;
+    }
+    const deltaEl = $("#preset-math-delta");
+    if (deltaEl) {
+      if (m.toApply > 0) {
+        deltaEl.className = "preset-math-delta " + (selectedTier === "advanced" ? "adv" : "plus");
+        deltaEl.textContent = lang === "en" ? `+${m.toApply} new` : `+${m.toApply} yeni`;
+      } else {
+        deltaEl.className = "preset-math-delta done";
+        deltaEl.textContent = lang === "en" ? "All active" : "Tamamı aktif";
+      }
+    }
+    const subEl = $("#preset-math-sub");
+    if (subEl) subEl.textContent = desc;
+
+    const bar = $("#preset-bar-fill");
+    if (bar) {
+      bar.style.width = `${m.pct}%`;
+      bar.className = "preset-bar-fill " + selectedTier;
+    }
+    const btnRec = $("#btn-recommended");
+    if (btnRec) {
+      btnRec.textContent = `${t("btnRecommended")} · ${name}`;
+    }
+  }
 
   const t = key => (I18N[lang] && I18N[lang][key] !== undefined ? I18N[lang][key] : key);
   const loc = obj => (typeof obj === "string" ? obj : (obj[lang] || obj.tr));
@@ -1935,11 +2361,13 @@ button:focus-visible{box-shadow:0 0 0 2px rgba(255,255,255,.55)}
 
     $("#list-policy").innerHTML = POLICIES.map(p => {
       const title = loc(p.title);
+      const advTag = p.advanced ? `<span class="opt-meta-txt warn">${t("lblAdvanced")}</span>` : "";
       return `
       <div class="opt-row">
         <div class="opt-info">
           <div class="opt-top">
             <b>${title}</b>
+            ${advTag}
             <span class="opt-meta-txt" id="st-pol-${p.id}">${t("stDefault")}</span>
           </div>
           <small>${loc(p.desc)}</small>
@@ -1971,11 +2399,13 @@ button:focus-visible{box-shadow:0 0 0 2px rgba(255,255,255,.55)}
 
     $("#list-tweaks").innerHTML = TWEAKS.map(tw => {
       const title = loc(tw.title);
+      const advTag = tw.advanced ? `<span class="opt-meta-txt warn">${t("lblAdvanced")}</span>` : "";
       return `
       <div class="opt-row">
         <div class="opt-info">
           <div class="opt-top">
             <b>${title}</b>
+            ${advTag}
             <span class="opt-meta-txt" id="st-twk-${tw.id}">${t("stDefault")}</span>
           </div>
           <small>${loc(tw.desc)}</small>
@@ -2019,8 +2449,23 @@ button:focus-visible{box-shadow:0 0 0 2px rgba(255,255,255,.55)}
 
     buildRows();
     syncCleanButtonLabel();
+    syncBackgroundModeUi(state ? state.background_mode !== false : true);
+    syncPresetUi();
     if (state) renderState(state);
     if (notify) toast(t("toastLangSwitched"), "ok");
+  }
+
+  function syncBackgroundModeUi(enabled) {
+    const on = enabled !== false;
+    const btn = $("#btn-bg-mode");
+    const lbl = $("#btn-bg-lbl");
+    if (btn) {
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-pressed", String(on));
+    }
+    if (lbl) lbl.textContent = on ? t("bgModeOn") : t("bgModeOff");
+    const closeBtn = $("#btn-close");
+    if (closeBtn) closeBtn.title = on ? t("tbClose") : t("tbCloseExit");
   }
 
   $$(".lang-btn").forEach(btn => {
@@ -2033,6 +2478,7 @@ button:focus-visible{box-shadow:0 0 0 2px rgba(255,255,255,.55)}
   function renderState(s) {
     if (!s) return;
     state = s;
+    syncBackgroundModeUi(s.background_mode !== false);
 
     const hw = s.hardware || {};
     $("#hw-cpu").textContent = hw.cpu || t("cpuUnknown");
@@ -2159,6 +2605,7 @@ button:focus-visible{box-shadow:0 0 0 2px rgba(255,255,255,.55)}
     const totalOpt = polOpt + svcOpt + twkOpt + powerGroupOpt;
     $("#total-opt").textContent = String(totalOpt);
     $("#total-all").textContent = String(totalAll);
+    syncPresetUi();
   }
 
   /* Sekme Filtreleme */
@@ -2280,8 +2727,9 @@ button:focus-visible{box-shadow:0 0 0 2px rgba(255,255,255,.55)}
     if (res && res.ok) toast(lang === "en" ? t("toastHiddenTray") : (res.message || t("toastHiddenTray")), "ok");
   });
   $("#btn-close").addEventListener("click", async () => {
-    const res = await callApi("hide_to_tray");
-    if (res && res.ok) toast(lang === "en" ? t("toastHiddenTray") : (res.message || t("toastHiddenTray")), "ok");
+    const bgOn = state ? state.background_mode !== false : true;
+    const res = await callApi("close_window_action");
+    if (bgOn && res && res.ok) toast(lang === "en" ? t("toastHiddenTray") : (res.message || t("toastHiddenTray")), "ok");
   });
   $("#btn-refresh").addEventListener("click", async () => {
     const res = await callApi("get_initial_state");
@@ -2292,9 +2740,41 @@ button:focus-visible{box-shadow:0 0 0 2px rgba(255,255,255,.55)}
   });
 
   /* Hızlı Araçlar */
-  $("#btn-shortcut").addEventListener("click", async () => {
-    const res = await callApi("create_desktop_shortcut");
-    if (res && res.ok) toast(lang === "en" ? t("toastShortcutOk") : (res.message || t("toastShortcutOk")), "ok");
+  $("#btn-restore-point").addEventListener("click", async () => {
+    const btn = $("#btn-restore-point");
+    const lbl = $("#btn-restore-lbl");
+    btn.classList.add("busy");
+    lbl.textContent = t("btnRestoreBusy");
+    const res = await callApi("create_restore_point");
+    btn.classList.remove("busy");
+    lbl.textContent = t("btnRestorePoint");
+    if (res && res.ok) {
+      if (state && res.created_at) state.last_restore_point = res.created_at;
+      toast(lang === "en" ? t("toastRestoreOk") : (res.message || t("toastRestoreOk")), "ok");
+    } else if (res && res.message) {
+      toast(res.message, "err");
+    }
+  });
+  $("#btn-bg-mode").addEventListener("click", async () => {
+    const cur = state ? state.background_mode !== false : $("#btn-bg-mode").classList.contains("active");
+    const next = !cur;
+    const res = await callApi("set_background_mode", next);
+    if (res && res.ok) {
+      if (state) state.background_mode = !!res.background_mode;
+      syncBackgroundModeUi(!!res.background_mode);
+      toast(
+        lang === "en"
+          ? (res.background_mode ? t("toastBgOn") : t("toastBgOff"))
+          : (res.message || (res.background_mode ? t("toastBgOn") : t("toastBgOff"))),
+        "ok"
+      );
+    } else if (res && res.message) {
+      toast(res.message, "err");
+    }
+  });
+  $("#btn-disk-cleanup").addEventListener("click", async () => {
+    const res = await callApi("launch_disk_cleanup");
+    if (res && res.ok) toast(lang === "en" ? t("toastDiskCleanOk") : (res.message || t("toastDiskCleanOk")), "ok");
     else if (res && res.message) toast(res.message, "err");
   });
   $("#btn-gpupdate").addEventListener("click", async () => {
@@ -2321,13 +2801,44 @@ button:focus-visible{box-shadow:0 0 0 2px rgba(255,255,255,.55)}
     else if (res && res.message) toast(res.message, "err");
   });
 
-  /* Toplu Önerilenler / Varsayılana Döndür */
-  $("#btn-recommended").addEventListener("click", async () => {
-    toast(t("toastApplyingRec"), "warn");
-    const res = await callApi("apply_recommended");
+  /* 3 Kademeli Öneri Profili Seçimi ve Uygulama (Mini / Tavsiye / Gelişmiş) */
+  $$("#preset-seg .preset-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const nextTier = btn.dataset.tier;
+      if (nextTier === "mini" || nextTier === "recommended" || nextTier === "advanced") {
+        selectedTier = nextTier;
+        syncPresetUi();
+      }
+    });
+  });
+
+  async function executeSelectedPreset() {
+    const tier = selectedTier;
+    const name = getTierLabel(tier);
+    toast(t("toastApplyingTier")(name), "warn");
+    const res = await callApi("apply_recommended", tier);
     if (res && res.ok && res.state) renderState(res.state);
-    if (res && res.ok) toast(lang === "en" ? t("toastRecDone") : (res.message || t("toastRecDone")), "ok");
-    else if (res && res.message) toast(res.message, "err");
+    if (res && res.ok) {
+      const applied = res.applied !== undefined ? res.applied : computePresetMath(tier, state).total;
+      toast(lang === "en" ? t("toastTierDone")(name, applied) : (res.message || t("toastTierDone")(name, applied)), "ok");
+    } else if (res && res.message) {
+      toast(res.message, "err");
+    }
+  }
+
+  $("#btn-recommended").addEventListener("click", async () => {
+    if (selectedTier === "advanced") {
+      openModal({
+        title: t("modalAdvTitle"),
+        desc: t("modalAdvDesc"),
+        code: t("modalAdvCode"),
+        confirmText: t("modalAdvBtn"),
+        danger: false,
+        onConfirm: executeSelectedPreset
+      });
+      return;
+    }
+    await executeSelectedPreset();
   });
 
   $("#btn-reset-all").addEventListener("click", () => {

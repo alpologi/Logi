@@ -59,6 +59,7 @@ echo [5/6] Portable klasor surumu derleniyor (Logi-Portable.zip)...
 python -m PyInstaller --noconfirm --clean --onedir --noconsole --uac-admin --name "Logi-Portable" %ICON_FLAG% --add-data "index.html;." --add-data "DDU;DDU" %ICON_DATA% main.py
 if errorlevel 1 goto BUILD_ERR
 if exist "dist\Logi-Portable\Logi-Portable.exe" ren "dist\Logi-Portable\Logi-Portable.exe" "Logi.exe"
+python -c "from pathlib import Path; q=chr(34); Path('dist/Logi-Portable/Logi.exe.config').write_text(f'<?xml version={q}1.0{q} encoding={q}utf-8{q}?><configuration><runtime><loadFromRemoteSources enabled={q}true{q}/></runtime></configuration>', encoding='utf-8')"
 powershell -NoProfile -Command "Compress-Archive -Path 'dist\Logi-Portable\*' -DestinationPath 'release\Logi-Portable.zip' -Force"
 if errorlevel 1 goto ZIP_ERR
 
